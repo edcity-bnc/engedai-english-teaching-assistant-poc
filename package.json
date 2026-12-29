@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:preview:repo": "tsc -b && node scripts/build-preview-repo.mjs",
     "lint": "oxlint",
     "preview": "vite preview"
   },
