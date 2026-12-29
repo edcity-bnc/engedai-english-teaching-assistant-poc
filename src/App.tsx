@@ -167,6 +167,11 @@ function App() {
   return (
     <div className={`app-shell${sidebarCollapsed ? ' sidebar-collapsed' : ''}`}>
       <aside id="app-sidebar" className="app-sidebar" aria-label={t('Main navigation')}>
+        <div className="sidebar-toggle-row">
+          <button className="sidebar-toggle" type="button" aria-label={sidebarCollapsed ? t('Expand navigation') : t('Collapse navigation')} aria-expanded={!sidebarCollapsed} aria-controls="app-sidebar" onClick={() => setSidebarCollapsed(!sidebarCollapsed)}>
+            {sidebarCollapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
+          </button>
+        </div>
         <button className="sidebar-brand" type="button" onClick={() => navigateTo('toolbox')} aria-label={t('Back to teaching toolbox')}>
           <img className="brand-logo" src={edcityLogo} alt={t('Hong Kong Education City')} />
           <span className="brand-divider" aria-hidden="true" />
@@ -237,12 +242,11 @@ function App() {
       </aside>
       {!sidebarCollapsed && <button className="sidebar-backdrop" type="button" aria-label={t('Close navigation')} onClick={() => setSidebarCollapsed(true)} />}
       <div className="app-content">
-        <header className="topbar">
-          <button className="sidebar-toggle" type="button" aria-label={sidebarCollapsed ? t('Expand navigation') : t('Collapse navigation')} aria-expanded={!sidebarCollapsed} aria-controls="app-sidebar" onClick={() => setSidebarCollapsed(!sidebarCollapsed)}>
-            {sidebarCollapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
+        {sidebarCollapsed && (
+          <button className="sidebar-toggle mobile-sidebar-toggle" type="button" aria-label={t('Expand navigation')} aria-expanded="false" aria-controls="app-sidebar" onClick={() => setSidebarCollapsed(false)}>
+            <PanelLeftOpen size={20} />
           </button>
-          <span className="topbar-title">{t('English Teaching Assistant')}</span>
-        </header>
+        )}
 
       {screen === 'toolbox' ? (
         <main className="toolbox-page">
@@ -590,7 +594,7 @@ function ToolPanel(props: ToolPanelProps) {
     const outputReady = followUps.length > 0 || generationStage === 'complete'
 
     return (
-      <div className={`conversation-layout${sourcePanel ? ' has-source-panel' : ''}`}>
+      <div className={`conversation-layout${sourcePanel ? ' has-source-panel' : ''}${artifactOpen ? ' has-artifact-panel' : ''}`}>
         <section className="conversation-main">
           <div className="scope-summary">
             <div className="scope-summary-heading">
