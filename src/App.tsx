@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
@@ -15,6 +15,7 @@ import {
   Library,
   Menu,
   Search,
+  Send,
   Sparkles,
   UserRound,
   X,
@@ -33,6 +34,10 @@ type Screen =
   | 'worksheet'
   | 'worksheet-result'
 
+type GenerationStage = 'scope' | 'sources' | 'draft' | 'complete'
+type ModelChoice = 'fast' | 'balanced' | 'advanced'
+type QuestionType = 'Multiple choice' | 'Matching' | 'Fill in the blanks'
+
 const tools = [
   { id: 'lesson', title: 'Lesson Plan', description: 'Set learning objectives, teaching steps and assessment focus', icon: LayoutList, status: 'Core tool' },
   { id: 'material', title: 'Material Generator', description: 'Create a reading passage with comprehension questions', icon: BookOpen, status: 'Core tool' },
@@ -41,11 +46,23 @@ const tools = [
 ] as const
 
 const levels = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6']
+const modelOptions: { id: ModelChoice; label: string; description: string }[] = [
+  { id: 'fast', label: 'Fast', description: 'Quick classroom drafts.' },
+  { id: 'balanced', label: 'Balanced', description: 'Recommended for routine teaching preparation.' },
+  { id: 'advanced', label: 'Advanced', description: 'Detailed, multi-step planning.' },
+]
+const isModelChoice = (value: string): value is ModelChoice => modelOptions.some((option) => option.id === value)
 
 function App() {
   const [screen, setScreen] = useState<Screen>('toolbox')
   const [level, setLevel] = useState('S2')
   const [objective, setObjective] = useState('Identify main ideas and supporting details')
+  const [topic, setTopic] = useState('A Community Park in Our Neighbourhood')
+  const [strategy, setStrategy] = useState('Guided reading and pair discussion')
+  const [lessonDuration, setLessonDuration] = useState('80 minutes')
+  const [questionLimit, setQuestionLimit] = useState('10')
+  const [questionTypes, setQuestionTypes] = useState<QuestionType[]>(['Multiple choice', 'Matching'])
+  const [modelChoice, setModelChoice] = useState<ModelChoice>('balanced')
   const [search, setSearch] = useState('')
   const [mobileNav, setMobileNav] = useState(false)
   const [sourcePanel, setSourcePanel] = useState(false)
@@ -55,7 +72,7 @@ function App() {
   const navigateTool = (id: (typeof tools)[number]['id']) => setScreen(id)
 
   const exportDocument = (title: string) => {
-    const content = `<html><head><meta charset="utf-8"><title>${title}</title></head><body><h1>${title}</h1><p>Illustrative EDB-grounded demo content — source references pending confirmation.</p><p>Copyright and responsible use: Use this material in accordance with applicable copyright and school guidance.</p></body></html>`
+    const content = `<html><head><meta charset="utf-8"><title>${title}</title></head><body><h1>${title}</h1><p>Prepared demo content. Source references are illustrative and pending confirmation.</p><p>Copyright and responsible use: Use this material in accordance with applicable copyright and school guidance.</p></body></html>`
     const url = URL.createObjectURL(new Blob([content], { type: 'application/msword' }))
     const anchor = document.createElement('a')
     anchor.href = url
@@ -187,12 +204,26 @@ function App() {
 
           {(screen === 'lesson' || screen === 'lesson-result') && (
             <ToolPanel
+              key="lesson"
               kind="lesson"
               screen={screen}
               level={level}
               objective={objective}
+              topic={topic}
+              strategy={strategy}
+              lessonDuration={lessonDuration}
+              questionLimit={questionLimit}
+              questionTypes={questionTypes}
+              modelChoice={modelChoice}
               setLevel={setLevel}
               setObjective={setObjective}
+              setTopic={setTopic}
+              setStrategy={setStrategy}
+              setLessonDuration={setLessonDuration}
+              setQuestionLimit={setQuestionLimit}
+              setQuestionTypes={setQuestionTypes}
+              setModelChoice={setModelChoice}
+              onEditScope={() => setScreen('lesson')}
               sourcePanel={sourcePanel}
               setSourcePanel={setSourcePanel}
               onGenerate={() => setScreen('lesson-result')}
@@ -204,12 +235,26 @@ function App() {
 
           {(screen === 'material' || screen === 'material-result') && (
             <ToolPanel
+              key="material"
               kind="material"
               screen={screen}
               level={level}
               objective={objective}
+              topic={topic}
+              strategy={strategy}
+              lessonDuration={lessonDuration}
+              questionLimit={questionLimit}
+              questionTypes={questionTypes}
+              modelChoice={modelChoice}
               setLevel={setLevel}
               setObjective={setObjective}
+              setTopic={setTopic}
+              setStrategy={setStrategy}
+              setLessonDuration={setLessonDuration}
+              setQuestionLimit={setQuestionLimit}
+              setQuestionTypes={setQuestionTypes}
+              setModelChoice={setModelChoice}
+              onEditScope={() => setScreen('material')}
               sourcePanel={sourcePanel}
               setSourcePanel={setSourcePanel}
               onGenerate={() => setScreen('material-result')}
@@ -221,12 +266,26 @@ function App() {
 
           {(screen === 'quiz' || screen === 'quiz-result') && (
             <ToolPanel
+              key="quiz"
               kind="quiz"
               screen={screen}
               level={level}
               objective={objective}
+              topic={topic}
+              strategy={strategy}
+              lessonDuration={lessonDuration}
+              questionLimit={questionLimit}
+              questionTypes={questionTypes}
+              modelChoice={modelChoice}
               setLevel={setLevel}
               setObjective={setObjective}
+              setTopic={setTopic}
+              setStrategy={setStrategy}
+              setLessonDuration={setLessonDuration}
+              setQuestionLimit={setQuestionLimit}
+              setQuestionTypes={setQuestionTypes}
+              setModelChoice={setModelChoice}
+              onEditScope={() => setScreen('quiz')}
               sourcePanel={sourcePanel}
               setSourcePanel={setSourcePanel}
               onGenerate={() => setScreen('quiz-result')}
@@ -238,12 +297,26 @@ function App() {
 
           {(screen === 'worksheet' || screen === 'worksheet-result') && (
             <ToolPanel
+              key="worksheet"
               kind="worksheet"
               screen={screen}
               level={level}
               objective={objective}
+              topic={topic}
+              strategy={strategy}
+              lessonDuration={lessonDuration}
+              questionLimit={questionLimit}
+              questionTypes={questionTypes}
+              modelChoice={modelChoice}
               setLevel={setLevel}
               setObjective={setObjective}
+              setTopic={setTopic}
+              setStrategy={setStrategy}
+              setLessonDuration={setLessonDuration}
+              setQuestionLimit={setQuestionLimit}
+              setQuestionTypes={setQuestionTypes}
+              setModelChoice={setModelChoice}
+              onEditScope={() => setScreen('worksheet')}
               sourcePanel={sourcePanel}
               setSourcePanel={setSourcePanel}
               onGenerate={() => setScreen('worksheet-result')}
@@ -263,8 +336,21 @@ interface ToolPanelProps {
   screen: Screen
   level: string
   objective: string
+  topic: string
+  strategy: string
+  lessonDuration: string
+  questionLimit: string
+  questionTypes: QuestionType[]
+  modelChoice: ModelChoice
   setLevel: (value: string) => void
   setObjective: (value: string) => void
+  setTopic: (value: string) => void
+  setStrategy: (value: string) => void
+  setLessonDuration: (value: string) => void
+  setQuestionLimit: (value: string) => void
+  setQuestionTypes: (value: QuestionType[]) => void
+  setModelChoice: (value: ModelChoice) => void
+  onEditScope: () => void
   sourcePanel: boolean
   setSourcePanel: (value: boolean) => void
   onGenerate: () => void
@@ -274,40 +360,166 @@ interface ToolPanelProps {
 }
 
 function ToolPanel(props: ToolPanelProps) {
-  const { kind, screen, level, objective, setLevel, setObjective, sourcePanel, setSourcePanel, onGenerate, onContinue, onExport, downloaded } = props
+  const { kind, screen, level, objective, topic, strategy, lessonDuration, questionLimit, questionTypes, modelChoice, setLevel, setObjective, setTopic, setStrategy, setLessonDuration, setQuestionLimit, setQuestionTypes, setModelChoice, onEditScope, sourcePanel, setSourcePanel, onGenerate, onContinue, onExport, downloaded } = props
   const result = screen.endsWith('result')
   const title = kind === 'lesson' ? 'Lesson Plan' : kind === 'material' ? 'Material Generator' : kind === 'quiz' ? 'Quiz Generator' : 'Worksheet Generator'
+  const [generationStage, setGenerationStage] = useState<GenerationStage>('scope')
+  const [generationRun, setGenerationRun] = useState(0)
+  const [followUpText, setFollowUpText] = useState('')
+  const [followUps, setFollowUps] = useState<string[]>([])
+
+  useEffect(() => {
+    if (!result || generationRun === 0) return
+
+    const sourceTimer = window.setTimeout(() => setGenerationStage('sources'), 650)
+    const draftTimer = window.setTimeout(() => setGenerationStage('draft'), 1350)
+    const completeTimer = window.setTimeout(() => setGenerationStage('complete'), 2200)
+    return () => {
+      window.clearTimeout(sourceTimer)
+      window.clearTimeout(draftTimer)
+      window.clearTimeout(completeTimer)
+    }
+  }, [generationRun, result])
+
+  const beginGeneration = () => {
+    setGenerationStage('scope')
+    setFollowUps([])
+    setGenerationRun((run) => run + 1)
+    onGenerate()
+  }
+
+  const submitFollowUp = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const message = followUpText.trim()
+    if (!message) return
+    setFollowUps((messages) => [...messages, message])
+    setFollowUpText('')
+    setGenerationStage('scope')
+    setGenerationRun((run) => run + 1)
+  }
 
   if (result) {
+    const initialRequest = `Create a ${title.toLowerCase()} using this teaching scope.`
+    const selectedModel = modelOptions.find((option) => option.id === modelChoice) ?? modelOptions[1]
+    const initialProgressStage = followUps.length === 0 ? generationStage : 'complete'
+    const outputReady = followUps.length > 0 || generationStage === 'complete'
+
     return (
-      <div className="result-layout">
-        <section className="document-column">
-          <div className="document-toolbar">
-            <div><span className="status-dot" /> Generated · Ready for review</div>
-            <div>
-              <Button variant="outline" size="sm" onClick={() => setSourcePanel(!sourcePanel)}>Sources &amp; curriculum alignment</Button>
-              <Button variant="default" size="sm" onClick={onExport}><Download size={16} /> Download Word</Button>
+      <div className={`conversation-layout${sourcePanel ? ' has-source-panel' : ''}`}>
+        <section className="conversation-main">
+          <div className="scope-summary">
+            <div className="scope-summary-heading">
+              <div><h2>Teaching scope</h2><p>Review or edit the details for this demo.</p></div>
+            <Button variant="outline" size="sm" onClick={() => { setSourcePanel(false); onEditScope() }}>Edit scope</Button>
+            </div>
+            <div className="scope-chips">
+              <span><b>Year / Form</b>{level}</span>
+              <span><b>Topic</b>{topic}</span>
+              <span><b>Learning focus</b>{objective}</span>
+              <span><b>Teaching approach</b>{strategy}</span>
+              {kind === 'lesson' && <span><b>Lesson duration</b>{lessonDuration}</span>}
+              {(kind === 'quiz' || kind === 'worksheet') && (
+                <>
+                  <span><b>Question types</b>{questionTypes.length ? questionTypes.join(', ') : 'None selected'}</span>
+                  <span><b>Maximum questions</b>{questionLimit}</span>
+                </>
+              )}
             </div>
           </div>
-          {downloaded && <div className="download-notice" role="status"><Check size={15} /> Demo Word document downloaded</div>}
-          {kind === 'lesson' && <LessonResult />}
-          {kind === 'material' && <MaterialResult />}
-          {kind === 'quiz' && <QuizResult />}
-          {kind === 'worksheet' && <WorksheetResult />}
-          <ResponsibleUseNotice />
+
+          <div className="chat-thread">
+            <div className="user-message">{initialRequest}</div>
+            <AssistantMessage>
+              <div className="assistant-intro">
+                <b>English Teaching Assistant</b>
+                <span>Prepared demo</span>
+              </div>
+              <p className="assistant-copy">I’m reviewing the teaching scope, checking illustrative curriculum references, and preparing a sample.</p>
+              <GenerationProgress stage={initialProgressStage} />
+              {outputReady && (
+                <>
+                  <div className="sample-note">
+                    <b>Prepared S2 sample</b>
+                    <p>This fixed example does not change with the selected scope, model, or follow-up messages.</p>
+                  </div>
+                  <div className="document-toolbar">
+                    <div><span className="status-dot" /> Ready for review</div>
+                    <div>
+                      <Button variant="outline" size="sm" onClick={() => setSourcePanel(!sourcePanel)}>Review source alignment</Button>
+                      <Button variant="default" size="sm" onClick={onExport}><Download size={16} /> Download Word</Button>
+                    </div>
+                  </div>
+                  {downloaded && <div className="download-notice" role="status"><Check size={15} /> Demo Word document downloaded</div>}
+                  <div className="generated-output">
+                    {kind === 'lesson' && <LessonResult />}
+                    {kind === 'material' && <MaterialResult />}
+                    {kind === 'quiz' && <QuizResult />}
+                    {kind === 'worksheet' && <WorksheetResult />}
+                    <ResponsibleUseNotice />
+                  </div>
+                  <div className="conversation-next">
+                    <Button variant="default" onClick={() => { setSourcePanel(false); onContinue() }}>
+                      {kind === 'worksheet' ? 'Finish demo' : 'Next tool'} <ArrowRight size={16} />
+                    </Button>
+                  </div>
+                </>
+              )}
+            </AssistantMessage>
+
+            {followUps.map((message, index) => {
+              const isLatest = index === followUps.length - 1
+              return (
+                <div className="follow-up-turn" key={`${index}-${message}`}>
+                  <div className="user-message">{message}</div>
+                  <AssistantMessage>
+                    <div className="assistant-intro">
+                      <b>English Teaching Assistant</b>
+                      <span>Demo follow-up</span>
+                    </div>
+                    {isLatest ? <GenerationProgress stage={generationStage} compact /> : <GenerationProgress stage="complete" compact />}
+                    {(!isLatest || generationStage === 'complete') && (
+                      <p className="demo-limit-note">This request is shown for demonstration. The prepared sample remains unchanged, and no AI model is connected.</p>
+                    )}
+                  </AssistantMessage>
+                </div>
+              )
+            })}
+          </div>
         </section>
+
         {sourcePanel && (
           <aside className="source-panel" aria-label="Sources and curriculum alignment">
             <div className="source-panel-heading"><h2>Sources &amp; curriculum alignment</h2><button type="button" onClick={() => setSourcePanel(false)} aria-label="Close"><X size={18} /></button></div>
             <SourcePanel />
           </aside>
         )}
-        <div className="result-actions">
-          <Button variant="outline" size="sm" onClick={() => setSourcePanel(true)}>View review summary</Button>
-          <Button variant="default" onClick={onContinue}>
-            {kind === 'worksheet' ? 'Finish demo' : 'Continue to next tool'} <ArrowRight size={16} />
-          </Button>
-        </div>
+
+        <form className="chat-composer" onSubmit={submitFollowUp}>
+          <label htmlFor="follow-up-message">Follow-up request</label>
+          <textarea
+            id="follow-up-message"
+            value={followUpText}
+            onChange={(event) => setFollowUpText(event.target.value)}
+            placeholder="For example, add a lesson hook or adjust the question count."
+            rows={2}
+            disabled={generationStage !== 'complete'}
+          />
+          <div className="composer-footer">
+            <div className="model-control">
+              <label htmlFor="demo-model">Demo model</label>
+              <select id="demo-model" value={modelChoice} onChange={(event) => {
+                if (isModelChoice(event.target.value)) setModelChoice(event.target.value)
+              }}>
+                {modelOptions.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
+              </select>
+              <span>{selectedModel.description}</span>
+            </div>
+            <Button variant="default" size="sm" type="submit" disabled={!followUpText.trim() || generationStage !== 'complete'}>
+              <Send size={15} /> Send
+            </Button>
+          </div>
+          <p className="composer-disclaimer">Demo only. No AI model is connected.</p>
+        </form>
       </div>
     )
   }
@@ -337,17 +549,24 @@ function ToolPanel(props: ToolPanelProps) {
             </select>
           </label>
 
-          {kind !== 'lesson' && (
-            <label className="field">
-              <span>{kind === 'material' ? 'Passage topic' : 'Lesson topic'}</span>
-              <input value="A Community Park in Our Neighbourhood" readOnly />
-            </label>
-          )}
+          <label className="field">
+            <span>{kind === 'material' ? 'Passage topic' : 'Lesson topic'}</span>
+            <input value={topic} onChange={(event) => setTopic(event.target.value)} />
+          </label>
+
+          <label className="field">
+            <span>Teaching approach</span>
+            <select value={strategy} onChange={(event) => setStrategy(event.target.value)}>
+              <option>Guided reading and pair discussion</option>
+              <option>Explicit teacher modelling</option>
+              <option>Collaborative discussion</option>
+            </select>
+          </label>
 
           {kind === 'lesson' && (
             <label className="field">
               <span>Lesson duration</span>
-              <select defaultValue="40 minutes"><option>40 minutes</option><option>80 minutes</option></select>
+              <select value={lessonDuration} onChange={(event) => setLessonDuration(event.target.value)}><option>40 minutes</option><option>80 minutes</option></select>
             </label>
           )}
 
@@ -355,14 +574,26 @@ function ToolPanel(props: ToolPanelProps) {
             <>
               <fieldset className="type-options">
                 <legend>Question types</legend>
-                <label><input type="checkbox" defaultChecked /> Multiple choice</label>
-                <label><input type="checkbox" defaultChecked /> Matching</label>
-                <label><input type="checkbox" /> Fill in the blanks</label>
+                {(['Multiple choice', 'Matching', 'Fill in the blanks'] as const).map((questionType) => (
+                  <label key={questionType}>
+                    <input
+                      type="checkbox"
+                      checked={questionTypes.includes(questionType)}
+                      onChange={(event) => setQuestionTypes(
+                        event.target.checked
+                          ? [...questionTypes, questionType]
+                          : questionTypes.filter((selectedType) => selectedType !== questionType),
+                      )}
+                    />
+                    {questionType}
+                  </label>
+                ))}
               </fieldset>
               <label className="field">
                 <span>Maximum number of questions</span>
-                <select defaultValue="10"><option>5</option><option>10</option><option>15</option></select>
+                <select value={questionLimit} onChange={(event) => setQuestionLimit(event.target.value)}><option>5</option><option>10</option><option>15</option></select>
               </label>
+              {questionTypes.length === 0 && <p className="field-error" role="alert">Select at least one question type to continue.</p>}
             </>
           )}
 
@@ -370,7 +601,9 @@ function ToolPanel(props: ToolPanelProps) {
             <div className="format-note"><FileText size={16} /><span>Line numbers will be added, and comprehension questions will match the relevant passage lines.</span></div>
           )}
 
-          <Button variant="default" size="lg" onClick={onGenerate}><Sparkles size={17} /> Generate {title}</Button>
+          <Button variant="default" size="lg" onClick={beginGeneration} disabled={(kind === 'quiz' || kind === 'worksheet') && questionTypes.length === 0}>
+            <Sparkles size={17} /> Start in chat
+          </Button>
         </section>
 
         <aside className="context-card">
@@ -378,6 +611,8 @@ function ToolPanel(props: ToolPanelProps) {
           <dl>
             <div><dt>Year / Form</dt><dd>{level}</dd></div>
             <div><dt>Learning focus</dt><dd>{objective}</dd></div>
+            <div><dt>Topic</dt><dd>{topic}</dd></div>
+            <div><dt>Teaching approach</dt><dd>{strategy}</dd></div>
             <div><dt>Difficulty</dt><dd>SECG / KS3 with support</dd></div>
           </dl>
           <div className="alignment-summary">
@@ -387,6 +622,40 @@ function ToolPanel(props: ToolPanelProps) {
         </aside>
       </div>
     </div>
+  )
+}
+
+function AssistantMessage({ children }: { children: ReactNode }) {
+  return (
+    <div className="assistant-message">
+      <span className="assistant-mark" aria-hidden="true"><GraduationCap size={18} /></span>
+      <div className="assistant-message-body">{children}</div>
+    </div>
+  )
+}
+
+function GenerationProgress({ stage, compact = false }: { stage: GenerationStage; compact?: boolean }) {
+  const steps = [
+    { id: 'scope', label: 'Reviewing the teaching scope' },
+    { id: 'sources', label: 'Checking illustrative curriculum references' },
+    { id: 'draft', label: 'Preparing fixed sample content' },
+  ] as const
+  const currentIndex = steps.findIndex((step) => step.id === stage)
+
+  return (
+    <ol className={`generation-progress${compact ? ' compact' : ''}`} aria-label="Demo generation progress" aria-live="polite">
+      {steps.map((step, index) => {
+        const complete = stage === 'complete' || index < currentIndex
+        const active = stage !== 'complete' && index === currentIndex
+        return (
+          <li key={step.id} className={complete ? 'complete' : active ? 'active' : ''}>
+            <span className="progress-mark" aria-hidden="true">{complete ? <Check size={13} /> : index + 1}</span>
+            <span>{step.label}</span>
+            {active && <span className="progress-state">In progress</span>}
+          </li>
+        )
+      })}
+    </ol>
   )
 }
 
@@ -461,10 +730,10 @@ function MaterialResult() {
       <section className="questions">
         <h2>Comprehension questions</h2>
         <ol>
-          <li>What is the main idea of paragraph 1? <span>Lines 1–2</span></li>
-          <li>Name two ways the park is used at weekends. <span>Lines 3–4</span></li>
-          <li>How do the recycling bins and native plants support environmental responsibility? <span>Lines 5–6</span></li>
-          <li>Why does the writer describe the festival activities as evidence of community connection? <span>Lines 7–8</span></li>
+          <li>What is the main idea of paragraph 1? <span>Lines 1-2</span></li>
+          <li>Name two ways the park is used at weekends. <span>Lines 3-4</span></li>
+          <li>How do the recycling bins and native plants support environmental responsibility? <span>Lines 5-6</span></li>
+          <li>Why does the writer describe the festival activities as evidence of community connection? <span>Lines 7-8</span></li>
         </ol>
       </section>
     </article>
@@ -509,7 +778,7 @@ function WorksheetResult() {
       </section>
       <section>
         <h2>B. Evidence-based response</h2>
-        <p>Use two details from lines 3–8 to explain how the park supports community life.</p>
+        <p>Use two details from lines 3-8 to explain how the park supports community life.</p>
         <div className="response-lines"><span /><span /><span /></div>
       </section>
       <InlineReference text="Illustrative EDB worksheet reference · pending source confirmation" />
@@ -527,7 +796,7 @@ function SourcePanel() {
       <div className="demo-warning"><b>Illustrative source references</b><p>Actual EDB source documents have not been supplied to this demo. No external resource is inferred.</p></div>
       <section><span>Curriculum alignment</span><h3>SECG / KS3</h3><p>Reading comprehension, evidence use and written response.</p></section>
       <section><span>Official terminology</span><h3>British English</h3><p>Use British spelling and Hong Kong English teaching terminology.</p></section>
-      <section><span>Resource type</span><h3>English learning resources</h3><p>Illustrative reference only — pending EDB resource-list confirmation.</p></section>
+      <section><span>Resource type</span><h3>English learning resources</h3><p>Illustrative reference only. EDB resource-list confirmation is pending.</p></section>
       <section><span>Difficulty reference</span><h3>KS3 / LPF</h3><p>Scaffolded for S2, with explicit modelling and evidence-based practice.</p></section>
     </div>
   )

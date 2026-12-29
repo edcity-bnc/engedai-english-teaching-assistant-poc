@@ -3,16 +3,19 @@
 A standalone React and TypeScript prototype for English teachers in Hong Kong,
 covering both primary and secondary levels.
 
-The agreed priority tools are:
+The English-only toolbox prioritises:
 
 1. Lesson Plan
 2. Material Generator
 3. Quiz Generator
 4. Worksheet Generator
 
-The PoC will explore grounding generated content in EDB English materials, with
-attention to curriculum alignment, accuracy, and official language use. Product
-workflow and interface details will be defined after the interview.
+The generation experience demonstrates an editable teaching scope, staged
+source-review progress, generic model choices, and chat-style follow-up requests.
+These interactions are simulated: the prototype uses prepared sample outputs,
+does not call an AI model, and does not search live EDB sources. Model choices
+and follow-up requests do not change the prepared content. Source references
+remain illustrative until actual EDB materials are supplied.
 
 ## Development
 
