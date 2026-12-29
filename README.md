@@ -1,4 +1,4 @@
-# EDB English AI Assistant PoC
+# EngEdAI English Teaching Assistant PoC
 
 A standalone React and TypeScript prototype for English teachers in Hong Kong,
 covering both primary and secondary levels.
@@ -13,9 +13,10 @@ The English-only toolbox prioritises:
 The generation experience demonstrates an editable teaching scope, staged
 source-review progress, generic model choices, and chat-style follow-up requests.
 These interactions are simulated: the prototype uses prepared sample outputs,
-does not call an AI model, and does not search live EDB sources. Model choices
-and follow-up requests do not change the prepared content. Source references
-remain illustrative until actual EDB materials are supplied.
+does not call an AI model, and does not search official English curriculum
+sources. Model choices and follow-up requests do not change the prepared
+content. Source references remain illustrative until official source materials
+are supplied.
 
 ## Development
 
