@@ -262,18 +262,18 @@
 .responsible-use { border: 1px solid var(--poc-border); border-top: 0; border-radius: 0 0 var(--poc-radius) var(--poc-radius); padding: 12px 38px; background: var(--poc-page); color: var(--poc-muted); font-size: .875rem; }
 .responsible-use b { color: var(--poc-body); }
 .responsible-use p { display: inline; margin: 0 0 0 6px; }
-.source-panel { order: 1; flex: 0 0 300px; min-height: 0; overflow: auto; border-left: 1px solid var(--poc-border); background: var(--poc-surface); }
+.source-panel { order: 1; flex: 0 0 400px; min-height: 0; overflow: auto; border-left: 1px solid var(--poc-border); background: var(--poc-surface); }
 .source-panel-heading { display: flex; align-items: center; justify-content: space-between; padding: 16px; border-bottom: 1px solid var(--poc-border-subtle); }
-.source-panel-heading h2 { margin: 0; color: var(--poc-heading); font-size: .9375rem; }
+.source-panel-heading h2 { margin: 0; color: var(--poc-heading); font-size: 1.125rem; }
 .source-panel-heading button { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: var(--poc-muted); }
 .source-content { padding: 14px; }
-.source-example-notice { border: 1px solid var(--poc-border); border-radius: var(--edcity-radius-md); padding: 12px; background: var(--poc-primary-soft); color: var(--poc-heading); font-size: .875rem; }
+.source-example-notice { border: 1px solid var(--poc-border); border-radius: var(--edcity-radius-md); padding: 12px; background: var(--poc-primary-soft); color: var(--poc-heading); font-size: 1rem; }
 .source-example-notice p { margin: 6px 0 0; }
 .source-content section { padding: 12px 2px; border-bottom: 1px solid var(--poc-border-subtle); }
-.source-content h3 { margin: 0 0 6px; color: var(--poc-heading); font-size: .875rem; }
-.source-content p { margin: 0; color: var(--poc-muted); font-size: .875rem; line-height: 1.5; }
+.source-content h3 { margin: 0 0 6px; color: var(--poc-heading); font-size: 1rem; }
+.source-content p { margin: 0; color: var(--poc-muted); font-size: 1rem; line-height: 1.5; }
 .source-content section p + p { margin-top: 8px; }
-.source-content a { display: inline-block; margin-top: 8px; color: var(--poc-primary); font-size: .875rem; font-weight: 700; }
+.source-content a { display: inline-block; margin-top: 8px; color: var(--poc-primary); font-size: 1rem; font-weight: 700; }
 .source-content a:focus-visible { outline: 3px solid var(--poc-primary-tint); outline-offset: 2px; }
 
 @media (max-width: 1164px) {
