@@ -34,10 +34,10 @@ type Screen =
   | 'worksheet-result'
 
 const tools = [
-  { id: 'lesson', title: '教案設計', description: '建立課程目標、教學步驟及評估重點', icon: LayoutList, status: '核心工具' },
-  { id: 'material', title: '教材生成器', description: '生成閱讀篇章及配套理解題', icon: BookOpen, status: '核心工具' },
-  { id: 'quiz', title: '測驗生成器', description: '建立可按題型調整的課堂測驗', icon: ClipboardCheck, status: '核心工具' },
-  { id: 'worksheet', title: '工作紙生成器', description: '製作適合課堂及課後的工作紙', icon: FileText, status: '核心工具' },
+  { id: 'lesson', title: 'Lesson Plan', description: 'Set learning objectives, teaching steps and assessment focus', icon: LayoutList, status: 'Core tool' },
+  { id: 'material', title: 'Material Generator', description: 'Create a reading passage with comprehension questions', icon: BookOpen, status: 'Core tool' },
+  { id: 'quiz', title: 'Quiz Generator', description: 'Create classroom quizzes with adjustable question types', icon: ClipboardCheck, status: 'Core tool' },
+  { id: 'worksheet', title: 'Worksheet Generator', description: 'Create worksheets for classroom and home practice', icon: FileText, status: 'Core tool' },
 ] as const
 
 const levels = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6']
@@ -45,7 +45,7 @@ const levels = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'S1', 'S2', 'S3', 'S4', 'S5'
 function App() {
   const [screen, setScreen] = useState<Screen>('toolbox')
   const [level, setLevel] = useState('S2')
-  const [objective, setObjective] = useState('辨識主題及支持細節')
+  const [objective, setObjective] = useState('Identify main ideas and supporting details')
   const [search, setSearch] = useState('')
   const [mobileNav, setMobileNav] = useState(false)
   const [sourcePanel, setSourcePanel] = useState(false)
@@ -76,31 +76,31 @@ function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <button className="brand" type="button" onClick={() => setScreen('toolbox')} aria-label="返回工具箱">
+        <button className="brand" type="button" onClick={() => setScreen('toolbox')} aria-label="Back to teaching toolbox">
           <span className="brand-mark"><GraduationCap size={22} /></span>
           <span>EdCity</span>
           <b>English Assistant</b>
         </button>
-        <nav className="topnav" aria-label="主要導覽">
-          <button type="button" className="topnav-link active">教學工具箱</button>
-          <button type="button" className="topnav-link">生成記錄</button>
+        <nav className="topnav" aria-label="Main navigation">
+          <button type="button" className="topnav-link active">Teaching Toolbox</button>
+          <button type="button" className="topnav-link">Generation History</button>
         </nav>
         <div className="topbar-actions">
-          <button className="icon-button" type="button" aria-label="通知"><Bell size={18} /></button>
+          <button className="icon-button" type="button" aria-label="Notifications"><Bell size={18} /></button>
           <button className="profile-button" type="button">
             <span className="avatar"><UserRound size={18} /></span>
-            <span><b>陳老師</b><small>English</small></span>
+            <span><b>Ms. Chan</b><small>English</small></span>
             <ChevronDown size={16} />
           </button>
-          <button className="menu-button" type="button" onClick={() => setMobileNav(true)} aria-label="開啟選單"><Menu size={22} /></button>
+          <button className="menu-button" type="button" onClick={() => setMobileNav(true)} aria-label="Open menu"><Menu size={22} /></button>
         </div>
       </header>
 
       {mobileNav && (
-        <div className="mobile-nav" role="dialog" aria-modal="true" aria-label="導覽選單">
-          <button type="button" onClick={() => setMobileNav(false)} aria-label="關閉選單"><X size={22} /></button>
-          <button type="button" onClick={() => { setScreen('toolbox'); setMobileNav(false) }}>教學工具箱</button>
-          <button type="button" onClick={() => setMobileNav(false)}>生成記錄（稍後階段）</button>
+        <div className="mobile-nav" role="dialog" aria-modal="true" aria-label="Navigation menu">
+          <button type="button" onClick={() => setMobileNav(false)} aria-label="Close menu"><X size={22} /></button>
+          <button type="button" onClick={() => { setScreen('toolbox'); setMobileNav(false) }}>Teaching Toolbox</button>
+          <button type="button" onClick={() => setMobileNav(false)}>Generation History (coming soon)</button>
         </div>
       )}
 
@@ -109,37 +109,37 @@ function App() {
           <section className="welcome">
             <div>
               <span className="eyebrow">English AI Assistant · PoC</span>
-              <h1>陳老師，歡迎回來。</h1>
-              <p>以教育局英文科材料為本，建立適合課堂使用的教學內容。</p>
+              <h1>Welcome back, Ms. Chan.</h1>
+              <p>Create classroom-ready teaching content based on EDB English resources.</p>
             </div>
             <div className="trust-chip"><Check size={15} /> EDB-grounded demo</div>
           </section>
 
           <div className="toolbox-layout">
             <aside className="filters">
-              <div className="filter-heading"><h2>尋找工具</h2><button type="button" onClick={() => setSearch('')}>重設</button></div>
+              <div className="filter-heading"><h2>Find a tool</h2><button type="button" onClick={() => setSearch('')}>Reset</button></div>
               <label className="search-box">
                 <Search size={17} />
-                <input aria-label="搜尋英文教學工具" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="搜尋英文教學工具" />
+                <input aria-label="Search English teaching tools" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search English teaching tools" />
               </label>
               <label className="field">
-                <span>學習階段</span>
+                <span>Year / Form</span>
                 <select value={level} onChange={(event) => setLevel(event.target.value)}>
                   {levels.map((item) => <option key={item}>{item}</option>)}
                 </select>
               </label>
               <section className="recent">
-                <h3><Clock3 size={16} /> 本次示範流程</h3>
+                <h3><Clock3 size={16} /> Demo workflow</h3>
                 <button type="button" onClick={() => setScreen('lesson')}>
-                  <span><b>教案設計</b><small>S2 · 主題及支持細節</small></span><ArrowRight size={16} />
+                  <span><b>Lesson Plan</b><small>S2 · Main ideas and supporting details</small></span><ArrowRight size={16} />
                 </button>
               </section>
             </aside>
 
             <section className="tool-grid-section">
               <div className="section-heading">
-                <div><span className="section-kicker">ENGLISH</span><h2>英語教學工具</h2></div>
-                <span className="poctag">PoC prioritised</span>
+                <div><span className="section-kicker">ENGLISH</span><h2>English teaching tools</h2></div>
+                <span className="poctag">PoC priorities</span>
               </div>
               <div className="tool-grid">
                 {tools.filter((tool) => tool.title.includes(search) || tool.description.includes(search)).map((tool) => {
@@ -154,11 +154,11 @@ function App() {
                 })}
               </div>
               <div className="roadmap">
-                <h3>下一階段考慮</h3>
+                <h3>Future tools</h3>
                 <div className="roadmap-items">
-                  <span>演示文稿生成器 <b>Planned</b></span>
-                  <span>心智圖生成器 <b>Under consideration</b></span>
-                  <span>概念/習作應用 <b>Under consideration</b></span>
+                  <span>Presentation Generator <b>Planned</b></span>
+                  <span>Mind Map Generator <b>Under consideration</b></span>
+                  <span>Concept and Exercise Application <b>Under consideration</b></span>
                 </div>
               </div>
             </section>
@@ -168,20 +168,20 @@ function App() {
         <main className="workspace">
           {isToolScreen && (
             <div className="workspace-top">
-              <button type="button" className="back-button" onClick={goBack}><ArrowLeft size={18} /> 返回</button>
+              <button type="button" className="back-button" onClick={goBack}><ArrowLeft size={18} /> Back</button>
               <div className="workflow">
                 {[
-                  ['lesson', '教案'],
-                  ['material', '教材'],
-                  ['quiz', '測驗'],
-                  ['worksheet', '工作紙'],
+                  ['lesson', 'Lesson Plan'],
+                  ['material', 'Reading Material'],
+                  ['quiz', 'Quiz'],
+                  ['worksheet', 'Worksheet'],
                 ].map(([id, label], index) => (
                   <button type="button" key={id} className={screen.startsWith(id) ? 'current' : ''} onClick={() => setScreen(id as Screen)}>
                     <span>{index + 1}</span>{label}
                   </button>
                 ))}
               </div>
-              <button type="button" className="clear-button" onClick={() => setScreen('toolbox')}>退出示範</button>
+              <button type="button" className="clear-button" onClick={() => setScreen('toolbox')}>Exit demo</button>
             </div>
           )}
 
@@ -276,20 +276,20 @@ interface ToolPanelProps {
 function ToolPanel(props: ToolPanelProps) {
   const { kind, screen, level, objective, setLevel, setObjective, sourcePanel, setSourcePanel, onGenerate, onContinue, onExport, downloaded } = props
   const result = screen.endsWith('result')
-  const title = kind === 'lesson' ? '教案設計' : kind === 'material' ? '教材生成器' : kind === 'quiz' ? '測驗生成器' : '工作紙生成器'
+  const title = kind === 'lesson' ? 'Lesson Plan' : kind === 'material' ? 'Material Generator' : kind === 'quiz' ? 'Quiz Generator' : 'Worksheet Generator'
 
   if (result) {
     return (
       <div className="result-layout">
         <section className="document-column">
           <div className="document-toolbar">
-            <div><span className="status-dot" /> 已生成準備審閱</div>
+            <div><span className="status-dot" /> Generated · Ready for review</div>
             <div>
-              <Button variant="outline" size="sm" onClick={() => setSourcePanel(!sourcePanel)}>來源與課程對齊</Button>
-              <Button variant="default" size="sm" onClick={onExport}><Download size={16} /> 下載 Word</Button>
+              <Button variant="outline" size="sm" onClick={() => setSourcePanel(!sourcePanel)}>Sources &amp; curriculum alignment</Button>
+              <Button variant="default" size="sm" onClick={onExport}><Download size={16} /> Download Word</Button>
             </div>
           </div>
-          {downloaded && <div className="download-notice" role="status"><Check size={15} /> 已模擬下載 Word 文件</div>}
+          {downloaded && <div className="download-notice" role="status"><Check size={15} /> Demo Word document downloaded</div>}
           {kind === 'lesson' && <LessonResult />}
           {kind === 'material' && <MaterialResult />}
           {kind === 'quiz' && <QuizResult />}
@@ -297,15 +297,15 @@ function ToolPanel(props: ToolPanelProps) {
           <ResponsibleUseNotice />
         </section>
         {sourcePanel && (
-          <aside className="source-panel" aria-label="來源與課程對齊">
-            <div className="source-panel-heading"><h2>來源與課程對齊</h2><button type="button" onClick={() => setSourcePanel(false)} aria-label="關閉"><X size={18} /></button></div>
+          <aside className="source-panel" aria-label="Sources and curriculum alignment">
+            <div className="source-panel-heading"><h2>Sources &amp; curriculum alignment</h2><button type="button" onClick={() => setSourcePanel(false)} aria-label="Close"><X size={18} /></button></div>
             <SourcePanel />
           </aside>
         )}
         <div className="result-actions">
-          <Button variant="outline" size="sm" onClick={() => setSourcePanel(true)}>查看審閱摘要</Button>
+          <Button variant="outline" size="sm" onClick={() => setSourcePanel(true)}>View review summary</Button>
           <Button variant="default" onClick={onContinue}>
-            {kind === 'worksheet' ? '完成示範流程' : '繼續下一工具'} <ArrowRight size={16} />
+            {kind === 'worksheet' ? 'Finish demo' : 'Continue to next tool'} <ArrowRight size={16} />
           </Button>
         </div>
       </div>
@@ -316,37 +316,37 @@ function ToolPanel(props: ToolPanelProps) {
     <div className="generator-layout">
       <div className="generator-header">
         <span className="generator-icon">{kind === 'lesson' ? <LayoutList /> : kind === 'material' ? <BookOpen /> : kind === 'quiz' ? <ClipboardCheck /> : <FileText />}</span>
-        <div><span className="section-kicker">ENGLISH · {level}</span><h1>{title}</h1><p>使用教育局英文科示範材料建立課堂內容。</p></div>
+        <div><span className="section-kicker">ENGLISH · {level}</span><h1>{title}</h1><p>Build classroom content using illustrative EDB English materials.</p></div>
       </div>
 
       <div className="generator-grid">
         <section className="generator-form">
-          <h2>課堂設定</h2>
+          <h2>Lesson setup</h2>
           <label className="field">
-            <span>年級 / 學習階段</span>
+            <span>Year / Form</span>
             <select value={level} onChange={(event) => setLevel(event.target.value)}>
               {levels.map((item) => <option key={item}>{item}</option>)}
             </select>
           </label>
           <label className="field">
-            <span>學習重點</span>
+            <span>Learning focus</span>
             <select value={objective} onChange={(event) => setObjective(event.target.value)}>
-              <option>辨識主題及支持細節</option>
-              <option>從文本證據作推論</option>
-              <option>按語境理解詞彙</option>
+              <option>Identify main ideas and supporting details</option>
+              <option>Make inferences using textual evidence</option>
+              <option>Understand vocabulary in context</option>
             </select>
           </label>
 
           {kind !== 'lesson' && (
             <label className="field">
-              <span>{kind === 'material' ? '篇章主題' : '課堂內容主題'}</span>
+              <span>{kind === 'material' ? 'Passage topic' : 'Lesson topic'}</span>
               <input value="A Community Park in Our Neighbourhood" readOnly />
             </label>
           )}
 
           {kind === 'lesson' && (
             <label className="field">
-              <span>課堂長度</span>
+              <span>Lesson duration</span>
               <select defaultValue="40 minutes"><option>40 minutes</option><option>80 minutes</option></select>
             </label>
           )}
@@ -354,35 +354,35 @@ function ToolPanel(props: ToolPanelProps) {
           {(kind === 'quiz' || kind === 'worksheet') && (
             <>
               <fieldset className="type-options">
-                <legend>題型</legend>
-                <label><input type="checkbox" defaultChecked /> 多項選擇</label>
-                <label><input type="checkbox" defaultChecked /> 配對</label>
-                <label><input type="checkbox" /> 填充</label>
+                <legend>Question types</legend>
+                <label><input type="checkbox" defaultChecked /> Multiple choice</label>
+                <label><input type="checkbox" defaultChecked /> Matching</label>
+                <label><input type="checkbox" /> Fill in the blanks</label>
               </fieldset>
               <label className="field">
-                <span>題數上限</span>
+                <span>Maximum number of questions</span>
                 <select defaultValue="10"><option>5</option><option>10</option><option>15</option></select>
               </label>
             </>
           )}
 
           {kind === 'material' && (
-            <div className="format-note"><FileText size={16} /><span>將加入行號；理解題將準確對應篇章行段。</span></div>
+            <div className="format-note"><FileText size={16} /><span>Line numbers will be added, and comprehension questions will match the relevant passage lines.</span></div>
           )}
 
-          <Button variant="default" size="lg" onClick={onGenerate}><Sparkles size={17} /> 生成{title}</Button>
+          <Button variant="default" size="lg" onClick={onGenerate}><Sparkles size={17} /> Generate {title}</Button>
         </section>
 
         <aside className="context-card">
-          <h2>本課堂脈絡</h2>
+          <h2>Lesson context</h2>
           <dl>
             <div><dt>Year / Form</dt><dd>{level}</dd></div>
             <div><dt>Learning focus</dt><dd>{objective}</dd></div>
             <div><dt>Difficulty</dt><dd>SECG / KS3 with support</dd></div>
           </dl>
           <div className="alignment-summary">
-            <span><Check size={14} /> Illustration only</span>
-            <p>此 PoC 使用示意性來源標記，實際文件仍有待教育局確認。</p>
+            <span><Check size={14} /> Illustrative sources</span>
+            <p>This PoC uses illustrative source references; actual EDB documents are pending confirmation.</p>
           </div>
         </aside>
       </div>
@@ -524,11 +524,11 @@ function InlineReference({ text }: { text: string }) {
 function SourcePanel() {
   return (
     <div className="source-content">
-      <div className="demo-warning"><b>示意性來源標記</b><p>Actual EDB source documents have not been supplied to this demo. No external resource is inferred.</p></div>
-      <section><span>課程對齊</span><h3>SECG / KS3</h3><p>Reading comprehension, evidence use and written response.</p></section>
-      <section><span>官方用語</span><h3>British English</h3><p>Use British spelling and Hong Kong English teaching terminology.</p></section>
-      <section><span>資源類別</span><h3>English learning resources</h3><p>Illustrative reference only — pending EDB resource-list confirmation.</p></section>
-      <section><span>難度參考</span><h3>KS3 / LPF</h3><p>Scaffolded for S2, with explicit modelling and evidence-based practice.</p></section>
+      <div className="demo-warning"><b>Illustrative source references</b><p>Actual EDB source documents have not been supplied to this demo. No external resource is inferred.</p></div>
+      <section><span>Curriculum alignment</span><h3>SECG / KS3</h3><p>Reading comprehension, evidence use and written response.</p></section>
+      <section><span>Official terminology</span><h3>British English</h3><p>Use British spelling and Hong Kong English teaching terminology.</p></section>
+      <section><span>Resource type</span><h3>English learning resources</h3><p>Illustrative reference only — pending EDB resource-list confirmation.</p></section>
+      <section><span>Difficulty reference</span><h3>KS3 / LPF</h3><p>Scaffolded for S2, with explicit modelling and evidence-based practice.</p></section>
     </div>
   )
 }
