@@ -291,7 +291,7 @@ function ToolPanel(props: ToolPanelProps) {
           <div className="document-toolbar">
             <div><span className="status-dot" /> 已生成準備審閱</div>
             <div>
-              <button type="button" className="secondary-button" onClick={() => setSourcePanel(!sourcePanel)}>來源與課程對齊</button>
+              <Button variant="outline" size="sm" onClick={() => setSourcePanel(!sourcePanel)}>來源與課程對齊</Button>
               <Button variant="default" size="sm" onClick={onExport}><Download size={16} /> 下載 Word</Button>
             </div>
           </div>
@@ -309,7 +309,7 @@ function ToolPanel(props: ToolPanelProps) {
           </aside>
         )}
         <div className="result-actions">
-          <button type="button" className="secondary-button" onClick={() => setSourcePanel(true)}>查看審閱摘要</button>
+          <Button variant="outline" size="sm" onClick={() => setSourcePanel(true)}>查看審閱摘要</Button>
           <Button variant="default" onClick={onContinue}>
             {kind === 'worksheet' ? '完成示範流程' : '繼續下一工具'} <ArrowRight size={16} />
           </Button>
@@ -330,7 +330,7 @@ function ToolPanel(props: ToolPanelProps) {
           <h2>課堂設定</h2>
           <label className="field">
             <span>科目</span>
-            <select value="English"><option>English</option></select>
+            <select defaultValue="English"><option>English</option></select>
           </label>
           <label className="field">
             <span>年級 / 學習階段</span>

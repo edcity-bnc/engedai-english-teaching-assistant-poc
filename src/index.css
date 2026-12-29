@@ -1,7 +1,19 @@
 :root {
-  font-family: "Noto Sans HK", "Aspekta", sans-serif;
-  color: #183153;
-  background: #f4f7fb;
+  --poc-page: var(--edcity-color-theme-neutrals-50);
+  --poc-surface: var(--edcity-color-edcity-branded-card);
+  --poc-heading: var(--edcity-color-edcity-branded-surface-on-light-foreground-heading);
+  --poc-body: var(--edcity-color-edcity-branded-surface-on-light-foreground-body);
+  --poc-muted: var(--edcity-color-edcity-branded-muted-foreground);
+  --poc-primary: var(--edcity-color-edcity-branded-primary);
+  --poc-primary-soft: var(--edcity-color-raw-brand-blue-50);
+  --poc-primary-tint: var(--edcity-color-raw-brand-blue-100);
+  --poc-border: var(--edcity-color-edcity-branded-border);
+  --poc-border-subtle: var(--edcity-color-edcity-branded-surface-default-border-subtle);
+  --poc-radius: var(--edcity-radius-xl);
+
+  font-family: var(--edcity-font-body), "Noto Sans HK", sans-serif;
+  color: var(--poc-body);
+  background: var(--poc-page);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;

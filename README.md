@@ -23,6 +23,6 @@ npm run lint
 npm run build
 ```
 
-This project is intentionally separate from the shared EdCity design-system
-repository. Design-system integration can be added once the prototype
-requirements are finalized.
+This project remains separate from the shared EdCity design-system repository.
+It uses the local sibling package for its font, color, radius tokens, and button
+components; it does not modify or publish the design system.
