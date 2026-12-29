@@ -46,7 +46,6 @@ function App() {
   const [screen, setScreen] = useState<Screen>('toolbox')
   const [level, setLevel] = useState('S2')
   const [objective, setObjective] = useState('辨識主題及支持細節')
-  const [subject, setSubject] = useState('English')
   const [search, setSearch] = useState('')
   const [mobileNav, setMobileNav] = useState(false)
   const [sourcePanel, setSourcePanel] = useState(false)
@@ -121,13 +120,8 @@ function App() {
               <div className="filter-heading"><h2>尋找工具</h2><button type="button" onClick={() => setSearch('')}>重設</button></div>
               <label className="search-box">
                 <Search size={17} />
-                <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="搜尋教學工具" />
+                <input aria-label="搜尋英文教學工具" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="搜尋英文教學工具" />
               </label>
-              <div className="subject-chips" aria-label="科目">
-                {['English', '中文', '科學'].map((item) => (
-                  <button key={item} type="button" className={subject === item ? 'selected' : ''} onClick={() => setSubject(item)}>{item}</button>
-                ))}
-              </div>
               <label className="field">
                 <span>學習階段</span>
                 <select value={level} onChange={(event) => setLevel(event.target.value)}>
@@ -328,10 +322,6 @@ function ToolPanel(props: ToolPanelProps) {
       <div className="generator-grid">
         <section className="generator-form">
           <h2>課堂設定</h2>
-          <label className="field">
-            <span>科目</span>
-            <select defaultValue="English"><option>English</option></select>
-          </label>
           <label className="field">
             <span>年級 / 學習階段</span>
             <select value={level} onChange={(event) => setLevel(event.target.value)}>

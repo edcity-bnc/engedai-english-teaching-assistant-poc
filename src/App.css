@@ -46,9 +46,6 @@
 .filter-heading button { border: 0; background: transparent; color: var(--poc-primary); font-size: 12px; }
 .search-box { height: 42px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid var(--poc-border); border-radius: var(--edcity-radius-md); color: var(--poc-muted); }
 .search-box input { min-width: 0; width: 100%; border: 0; outline: 0; color: var(--poc-body); }
-.subject-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 18px; }
-.subject-chips button { border: 1px solid var(--poc-border); border-radius: var(--edcity-radius-full); padding: 6px 10px; background: var(--poc-surface); color: var(--poc-muted); font-size: 12px; }
-.subject-chips button.selected { border-color: var(--poc-primary); background: var(--poc-primary-tint); color: var(--poc-primary); }
 .field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; color: var(--poc-body); font-size: 13px; font-weight: 700; }
 .field input, .field select { width: 100%; height: 44px; border: 1px solid var(--poc-border); border-radius: var(--edcity-radius-md); padding: 0 12px; background: var(--poc-surface); color: var(--poc-body); outline: none; }
 .field input:focus, .field select:focus { border-color: var(--poc-primary); box-shadow: 0 0 0 3px var(--poc-primary-tint); }
