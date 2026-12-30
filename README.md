@@ -3,6 +3,9 @@
 A standalone React and TypeScript prototype for English teachers in Hong Kong,
 covering both primary and secondary levels.
 
+The interface is English-only, with no language selector or translation
+dictionaries. Source wording and teacher-written content remain unchanged.
+
 The English-only toolbox prioritises:
 
 1. Lesson Plan
@@ -10,7 +13,96 @@ The English-only toolbox prioritises:
 3. Quiz Generator
 4. Worksheet Generator
 
-The generation experience demonstrates an editable teaching scope, staged
+The Lesson Plan entry is a settings-only workspace. Both "Start with" actions
+open working source pickers. Teachers explicitly include reading, writing or
+speaking skills, select representative source goals across milestones, or
+create and edit custom goals. Search and source-dimension browsing retain
+provisional selections; Apply saves them, while Cancel, Close and Escape discard
+changes. The pickers are fullscreen on mobile and do not dismiss on outside clicks.
+
+Suggested modules can be searched by original module/unit names and browsed by
+key stage, independently of lesson Year/Form. Units require an explicitly
+selected parent module. Source and custom contexts coexist; teacher-written
+topics and subtopics can be added, edited and removed. Removing a populated
+context requires confirmation and clears its units/subtopics without inactive
+restoration. Context changes do not change learning goals. Removing the last
+goal retains its skill; removing a skill with goals also requires confirmation.
+Review shows source wording, reference details and the context hierarchy.
+
+The reviewed catalogue contains 24 representative ATM pointers and Appendix 11
+metadata for 30 modules and 97 units. Source wording is read-only, not an
+exhaustive goal catalogue or an attainment diagnosis. Teacher-written
+goals/topics/subtopics remain separate and carry no official ATM provenance.
+Source-derived support/challenge labels are shortened phrases; explanatory
+help is not a source quotation. Prototype limitations and source-catalogue
+scope are documented here rather than displayed as development notices in the
+teacher-facing interface.
+The optional participation fields now provide separate shared activity and
+assessment types, source-grounded support/challenge choices, editable learner
+group names, optional notes and confirmed clearing for populated
+deselections/removals/mode switches. These remain teacher groupings, not
+prescribed selectors or diagnosis.
+Optional materials and practical context accept pasted text, selected PDF,
+DOCX, PPTX, TXT, PNG, JPG and JPEG files, an unspecified-or-P1-P6/S1-S6
+Year/Form and positive whole-minute duration. Unsupported file formats are
+reported; files stay selected in app memory and show "Selected - not processed".
+Original reference documents and local planning files are not bundled.
+
+The right-hand guide explains the three numbered settings areas and supports
+free navigation, rather than a locked wizard. On narrow screens it sits above
+the settings. App navigation starts collapsed.
+Equal-width skill cards emphasise Reading, Writing and Speaking while retaining
+multiple selection. The two starting paths have equal primary emphasis; both
+open their existing pickers. Cards stack on narrow screens.
+Starting-point actions sit separately from the settings fields. Skills and
+their learning goals form one area; modules, themes and topics form a parallel
+area, so teachers can start with either. Required fields use red asterisks with
+accessible labels.
+The prototype UI shares a type and spacing hierarchy: page, section and
+subsection headings are distinct from labels, body and helper copy. Related
+content uses 8-12px gaps; field groups and main sections use 24-32px separation
+at the default text size. Prepared teaching-document layouts are unchanged.
+Main settings and review cards group their heading and introduction in a
+light-blue header, with a full-width divider matching the right-hand guide.
+Guide links have full-width hover backgrounds and dividers, while their text
+retains its inset. Keyboard focus outlines sit inside the card edges.
+Sibling option rows use no added gap and a 32px minimum labelled click target;
+related card and review lists use 8px gaps rather than section-sized spacing.
+Supporting explanations and source citations are collapsed behind labelled
+info icons across settings, pickers and review. Click, Enter or Space reveals
+the full text without changing checkbox selections; hover is not required.
+Activity and assessment cards show disclosure chevrons and selected-state
+emphasis; selecting a type reveals its optional details. Learner-mode radio
+rows keep 4px gaps between bordered choices.
+Arrows independently show or hide optional details without changing selection
+or saved values. Unselected types can be previewed; select the type to edit.
+Skills, learner modes, support/challenge, activity/assessment types, presets and
+source units use one bordered choice-card treatment, including the same type,
+padding, corner radius and selected colours. Radios retain single-choice
+behaviour; checkboxes retain multi-selection.
+Main choice cards have a 60px minimum height and more internal padding.
+Nested preset choices share the same 60px minimum height and internal padding.
+Their checkbox and label are vertically centred within the card, including
+when the label wraps.
+Editable text areas use a solid surface background to stand out inside tinted
+cards; disabled controls retain their existing treatment.
+Source-unit browsing rows remain compact at 32px minimum height; taller cards
+do not add extra spacing between sibling choices.
+Teacher-facing copy uses "curriculum learning goals", "curriculum modules",
+"curriculum units" and "curriculum-based suggestions"; citations are references.
+Internal identifiers and verbatim curriculum wording remain unchanged.
+Browse/add action pairs retain outline styling, share the available width
+equally and have a 60px minimum height. They stack full-width on narrow screens.
+The separate review shows all goals, context hierarchy, activities/assessment,
+whole-class or group needs, materials and practical context. Section Edit
+actions return to and focus the relevant settings without duplicating editors.
+Optional omissions are stated explicitly.
+
+Applied settings and selected files remain in app memory across navigation
+and review, and reset on reload. No lesson generation, file processing, upload
+or browser storage is connected.
+
+The other tools' generation experience demonstrates an editable teaching scope, staged
 source-review progress, generic model choices, and chat-style follow-up requests.
 These interactions are simulated: the prototype uses prepared sample outputs,
 does not call an AI model, and does not search official English curriculum
@@ -43,11 +135,12 @@ npm ci
 npm run dev
 npm run lint
 npm run build
+node --experimental-strip-types --test src/lesson-settings/model.test.ts scripts/build-preview-repo.test.mjs
 ```
 
 This project remains separate from the shared EdCity design-system repository.
 It uses the versioned design-system package for its font, color, radius tokens,
-and button components; it does not modify or publish the design system.
+and button, form and dialog components; it does not modify or publish the design system.
 
 ## Public GitHub Pages preview
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
@@ -33,8 +33,10 @@ import {
 } from 'lucide-react'
 import { Button } from '@edcity-bnc/design-system'
 import edcityLogo from '../../edcity-design-system/examples/assets/edcity-utility-logo.svg'
-import { translate, type Locale, type TextSize } from './translations'
+import { createLessonSettings } from './lesson-settings/state'
 import './App.css'
+
+const LessonSettingsWorkspace = lazy(() => import('./lesson-settings/LessonSettingsWorkspace').then((module) => ({ default: module.LessonSettingsWorkspace })))
 
 type Screen =
   | 'toolbox'
@@ -52,6 +54,7 @@ type Screen =
 type GenerationStage = 'scope' | 'sources' | 'draft' | 'complete'
 type ModelChoice = 'fast' | 'balanced' | 'advanced'
 type QuestionType = 'Multiple choice' | 'Matching' | 'Fill in the blanks'
+type TextSize = 'default' | 'large' | 'largest'
 
 const toolGroups = [
   { id: 'preparation', title: 'Preparation' },
@@ -76,11 +79,6 @@ const textSizeOptions: { id: TextSize; label: string }[] = [
   { id: 'default', label: 'Default' },
   { id: 'large', label: 'Large' },
   { id: 'largest', label: 'Largest' },
-]
-const localeOptions: { id: Locale; label: string }[] = [
-  { id: 'en', label: 'English' },
-  { id: 'zh-Hant', label: 'Traditional Chinese' },
-  { id: 'zh-Hans', label: 'Simplified Chinese' },
 ]
 const modelOptions: { id: ModelChoice; label: string; description: string }[] = [
   { id: 'fast', label: 'Fast', description: 'Quick classroom drafts.' },
@@ -114,9 +112,9 @@ function serializeArtifact(node: Node): string {
 
 function App() {
   const [screen, setScreen] = useState<Screen>('toolbox')
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => window.matchMedia('(max-width: 700px)').matches)
+  const [lessonSettings, setLessonSettings] = useState(createLessonSettings)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(true)
   const [sidebarTooltip, setSidebarTooltip] = useState<{ label: string; left: number; top: number } | null>(null)
-  const [locale, setLocale] = useState<Locale>('en')
   const [textSize, setTextSize] = useState<TextSize>('default')
   const [level, setLevel] = useState('S2')
   const [objective, setObjective] = useState('Identify main ideas and supporting details')
@@ -128,7 +126,6 @@ function App() {
   const [modelChoice, setModelChoice] = useState<ModelChoice>('balanced')
   const [search, setSearch] = useState('')
   const [sourcePanel, setSourcePanel] = useState(false)
-  const t = (text: string) => translate(locale, text)
 
   const isToolScreen = screen !== 'toolbox' && screen !== 'materials' && screen !== 'recent'
   const navigateTo = (destination: Screen) => {
@@ -151,14 +148,12 @@ function App() {
   }
 
   useEffect(() => {
-    document.documentElement.lang = locale === 'zh-Hant' ? 'zh-Hant-HK' : locale === 'zh-Hans' ? 'zh-Hans-CN' : 'en'
     document.documentElement.dataset.textSize = textSize
-    document.title = translate(locale, 'EngEdAI | English Teaching Assistant')
-  }, [locale, textSize])
+  }, [textSize])
 
   useEffect(() => {
     const breakpoint = window.matchMedia('(max-width: 700px)')
-    const updateSidebarForViewport = (event: MediaQueryListEvent) => setSidebarCollapsed(event.matches)
+    const updateSidebarForViewport = (event: MediaQueryListEvent) => { if (event.matches) setSidebarCollapsed(true) }
     breakpoint.addEventListener('change', updateSidebarForViewport)
     return () => breakpoint.removeEventListener('change', updateSidebarForViewport)
   }, [])
@@ -186,7 +181,7 @@ function App() {
       <aside
         id="app-sidebar"
         className="app-sidebar"
-        aria-label={t('Main navigation')}
+        aria-label={'Main navigation'}
         onPointerMove={(event) => updateSidebarTooltip(event.target)}
         onPointerLeave={() => setSidebarTooltip(null)}
         onFocusCapture={(event) => updateSidebarTooltip(event.target)}
@@ -194,72 +189,62 @@ function App() {
         onScroll={() => setSidebarTooltip(null)}
       >
         <div className="sidebar-toggle-row">
-          <button className="sidebar-toggle" type="button" aria-label={sidebarCollapsed ? t('Expand navigation') : t('Collapse navigation')} data-tooltip={sidebarCollapsed ? t('Expand navigation') : t('Collapse navigation')} aria-expanded={!sidebarCollapsed} aria-controls="app-sidebar" onClick={() => setSidebarCollapsed(!sidebarCollapsed)}>
+          <button className="sidebar-toggle" type="button" aria-label={sidebarCollapsed ? 'Expand navigation' : 'Collapse navigation'} data-tooltip={sidebarCollapsed ? 'Expand navigation' : 'Collapse navigation'} aria-expanded={!sidebarCollapsed} aria-controls="app-sidebar" onClick={() => setSidebarCollapsed(!sidebarCollapsed)}>
             {sidebarCollapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
           </button>
         </div>
-        <button className="sidebar-brand" type="button" onClick={() => navigateTo('toolbox')} aria-label={t('Back to teaching toolbox')} data-tooltip={t('Back to teaching toolbox')}>
+        <button className="sidebar-brand" type="button" onClick={() => navigateTo('toolbox')} aria-label={'Back to teaching toolbox'} data-tooltip={'Back to teaching toolbox'}>
           <span className="sidebar-logo-window">
             <img className="brand-logo" src={edcityLogo} alt="" />
           </span>
           <span className="brand-divider" aria-hidden="true" />
           <b className="sidebar-brand-label">EngEdAI</b>
         </button>
-        <button className="sidebar-new-task" type="button" onClick={() => navigateTo('toolbox')} aria-label={t('New task')} data-tooltip={t('New task')}>
+        <button className="sidebar-new-task" type="button" onClick={() => navigateTo('toolbox')} aria-label={'New task'} data-tooltip={'New task'}>
           <Plus size={19} />
-          <span className="sidebar-label">{t('New task')}</span>
+          <span className="sidebar-label">{'New task'}</span>
         </button>
-        <nav className="sidebar-nav" aria-label={t('Workspace')}>
-          <h2 className="sidebar-section-title">{t('Workspace')}</h2>
-          <button type="button" className="sidebar-nav-link" aria-label={t('Toolbox')} data-tooltip={t('Toolbox')} aria-current={isToolScreen || screen === 'toolbox' ? 'page' : undefined} onClick={() => navigateTo('toolbox')}>
-            <LayoutList size={19} /><span className="sidebar-label">{t('Toolbox')}</span>
+        <nav className="sidebar-nav" aria-label={'Workspace'}>
+          <h2 className="sidebar-section-title">{'Workspace'}</h2>
+          <button type="button" className="sidebar-nav-link" aria-label={'Toolbox'} data-tooltip={'Toolbox'} aria-current={isToolScreen || screen === 'toolbox' ? 'page' : undefined} onClick={() => navigateTo('toolbox')}>
+            <LayoutList size={19} /><span className="sidebar-label">{'Toolbox'}</span>
           </button>
-          <button type="button" className="sidebar-nav-link" aria-label={t('Generated materials')} data-tooltip={t('Generated materials')} aria-current={screen === 'materials' ? 'page' : undefined} onClick={() => navigateTo('materials')}>
-            <FileText size={19} /><span className="sidebar-label">{t('Generated materials')}</span>
+          <button type="button" className="sidebar-nav-link" aria-label={'Generated materials'} data-tooltip={'Generated materials'} aria-current={screen === 'materials' ? 'page' : undefined} onClick={() => navigateTo('materials')}>
+            <FileText size={19} /><span className="sidebar-label">{'Generated materials'}</span>
           </button>
-          <button type="button" className="sidebar-nav-link" aria-label={t('Recent sessions')} data-tooltip={t('Recent sessions')} aria-current={screen === 'recent' ? 'page' : undefined} onClick={() => navigateTo('recent')}>
-            <History size={19} /><span className="sidebar-label">{t('Recent sessions')}</span>
+          <button type="button" className="sidebar-nav-link" aria-label={'Recent sessions'} data-tooltip={'Recent sessions'} aria-current={screen === 'recent' ? 'page' : undefined} onClick={() => navigateTo('recent')}>
+            <History size={19} /><span className="sidebar-label">{'Recent sessions'}</span>
           </button>
         </nav>
-        <section className="sidebar-development" aria-label={t('In development')}>
-          <h2 className="sidebar-section-title">{t('More tools')}</h2>
+        <section className="sidebar-development" aria-label={'In development'}>
+          <h2 className="sidebar-section-title">{'More tools'}</h2>
           {[
             { label: 'Question bank', icon: ClipboardCheck },
             { label: 'Image library', icon: Image },
             { label: 'Class performance', icon: BarChart3 },
             { label: 'Teaching map', icon: Map },
           ].map(({ label, icon: Icon }) => {
-            const tooltip = `${t(label)} — ${t('In development')}`
+            const tooltip = `${label} — ${'In development'}`
             return (
               <button key={label} type="button" className="sidebar-nav-link sidebar-upcoming" aria-label={tooltip} data-tooltip={tooltip} disabled>
                 <Icon size={19} />
-                <span className="sidebar-label">{t(label)}<small>{t('In development')}</small></span>
+                <span className="sidebar-label">{label}<small>{'In development'}</small></span>
               </button>
             )
           })}
         </section>
         <div className="sidebar-bottom">
           <details className="sidebar-settings-menu" hidden>
-            <summary className="sidebar-nav-link" aria-label={t('Accessibility and language settings')} data-tooltip={t('Accessibility and language settings')}>
-              <Settings size={19} /><span className="sidebar-label">{t('Accessibility and language settings')}</span>
+            <summary className="sidebar-nav-link" aria-label={'Accessibility settings'} data-tooltip={'Accessibility settings'}>
+              <Settings size={19} /><span className="sidebar-label">{'Accessibility settings'}</span>
             </summary>
             <div className="sidebar-settings-panel">
-              <section role="group" aria-label={t('Text size')}>
-                <p>{t('Text size')}</p>
+              <section role="group" aria-label={'Text size'}>
+                <p>{'Text size'}</p>
                 <div className="header-options">
                   {textSizeOptions.map((option) => (
                     <button key={option.id} type="button" className="header-option" aria-pressed={textSize === option.id} onClick={() => setTextSize(option.id)}>
-                      {t(option.label)}
-                    </button>
-                  ))}
-                </div>
-              </section>
-              <section role="group" aria-label={t('Language')}>
-                <p>{t('Language')}</p>
-                <div className="header-options">
-                  {localeOptions.map((option) => (
-                    <button key={option.id} type="button" className="header-option" aria-pressed={locale === option.id} onClick={() => setLocale(option.id)}>
-                      {t(option.label)}
+                      {option.label}
                     </button>
                   ))}
                 </div>
@@ -268,7 +253,7 @@ function App() {
           </details>
           <div className="profile-display">
             <span className="avatar"><UserRound size={18} /></span>
-            <span className="profile-copy sidebar-profile-copy"><b>Ms. Chan</b><small>{t('English Teacher')}</small></span>
+            <span className="profile-copy sidebar-profile-copy"><b>Ms. Chan</b><small>{'English Teacher'}</small></span>
           </div>
         </div>
       </aside>
@@ -277,14 +262,14 @@ function App() {
           {sidebarTooltip.label}
         </div>
       )}
-      {!sidebarCollapsed && <button className="sidebar-backdrop" type="button" aria-label={t('Close navigation')} onClick={() => setSidebarCollapsed(true)} />}
+      {!sidebarCollapsed && <button className="sidebar-backdrop" type="button" aria-label={'Close navigation'} onClick={() => setSidebarCollapsed(true)} />}
       <div className="app-content">
         {sidebarCollapsed && (
           <button
             className="sidebar-toggle mobile-sidebar-toggle"
             type="button"
-            aria-label={t('Expand navigation')}
-            data-tooltip={t('Expand navigation')}
+            aria-label={'Expand navigation'}
+            data-tooltip={'Expand navigation'}
             aria-expanded="false"
             aria-controls="app-sidebar"
             onPointerEnter={(event) => updateSidebarTooltip(event.currentTarget)}
@@ -301,23 +286,23 @@ function App() {
         <main className="toolbox-page">
           <section className="welcome">
             <div>
-              <h1>{t('Welcome back, Ms. Chan.')}</h1>
-              <p>{t('Create English teaching content for your classroom.')}</p>
+              <h1>{'Welcome back, Ms. Chan.'}</h1>
+              <p>{'Create English teaching content for your classroom.'}</p>
             </div>
           </section>
 
           <section className="tool-grid-section">
             <div className="tool-filter-panel">
               <div className="tool-filter-heading">
-                <h2>{t('Find a tool')}</h2>
-                <button type="button" onClick={() => setSearch('')}>{t('Reset')}</button>
+                <h2>{'Find a tool'}</h2>
+                <button type="button" onClick={() => setSearch('')}>{'Reset'}</button>
               </div>
               <label className="search-box">
                 <Search size={17} />
-                <input aria-label={t('Search English teaching tools')} value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t('Search English teaching tools')} />
+                <input aria-label={'Search English teaching tools'} value={search} onChange={(event) => setSearch(event.target.value)} placeholder={'Search English teaching tools'} />
               </label>
               <label className="field tool-year-filter">
-                <span>{t('Year / Form')}</span>
+                <span>{'Year / Form'}</span>
                 <select value={level} onChange={(event) => setLevel(event.target.value)}>
                   {levels.map((item) => <option key={item}>{item}</option>)}
                 </select>
@@ -326,12 +311,12 @@ function App() {
             <div className="tool-category-grid">
               {toolGroups.map((group) => {
                 const groupTools = tools.filter((tool) =>
-                  tool.category === group.id && (t(tool.title).includes(search) || t(tool.description).includes(search)),
+                  tool.category === group.id && (tool.title.includes(search) || tool.description.includes(search)),
                 )
                 if (groupTools.length === 0) return null
                 return (
                   <section className="tool-category" key={group.id} aria-labelledby={`tool-category-${group.id}`}>
-                    <h2 id={`tool-category-${group.id}`}>{t(group.title)}</h2>
+                    <h2 id={`tool-category-${group.id}`}>{group.title}</h2>
                     <div className="tool-category-cards">
                       {groupTools.map((tool) => {
                         const Icon = tool.icon
@@ -343,12 +328,12 @@ function App() {
                             disabled={!tool.route}
                             onClick={() => { if (tool.route) setScreen(tool.route) }}
                           >
-                            {tool.recommended && <span className="tool-card-badge">{t('Suggested starting point')}</span>}
+                            {tool.recommended && <span className="tool-card-badge">{'Suggested starting point'}</span>}
                             <span className="tool-icon"><Icon size={21} /></span>
                             <span className="tool-copy">
-                              <b>{t(tool.title)}</b>
-                              <small>{t(tool.description)}</small>
-                              {!tool.route && <span className="tool-card-status">{t('In development')}</span>}
+                              <b>{tool.title}</b>
+                              <small>{tool.description}</small>
+                              {!tool.route && <span className="tool-card-status">{'In development'}</span>}
                             </span>
                             {tool.route && <ArrowRight className="tool-arrow" size={18} />}
                           </button>
@@ -363,20 +348,20 @@ function App() {
         </main>
       ) : screen === 'materials' || screen === 'recent' ? (
         <main className="activity-page">
-          <span className="eyebrow">{t('Your workspace')}</span>
-          <h1>{t(screen === 'materials' ? 'Generated materials' : 'Recent sessions')}</h1>
+          <span className="eyebrow">{'Your workspace'}</span>
+          <h1>{(screen === 'materials' ? 'Generated materials' : 'Recent sessions')}</h1>
           <section className="activity-empty" role="status">
             <span className="activity-empty-icon">{screen === 'materials' ? <FileText size={24} /> : <BookOpen size={24} />}</span>
-            <h2>{t(screen === 'materials' ? 'No generated materials yet' : 'No recent sessions yet')}</h2>
-            <p>{t(screen === 'materials' ? 'Materials you create will appear here.' : 'Your recent teaching sessions will appear here.')}</p>
-            <Button onClick={() => navigateTo('toolbox')}>{t('Start a new task')}</Button>
+            <h2>{(screen === 'materials' ? 'No generated materials yet' : 'No recent sessions yet')}</h2>
+            <p>{(screen === 'materials' ? 'Materials you create will appear here.' : 'Your recent teaching sessions will appear here.')}</p>
+            <Button onClick={() => navigateTo('toolbox')}>{'Start a new task'}</Button>
           </section>
         </main>
       ) : (
         <main className="workspace">
-          {isToolScreen && (
+          {isToolScreen && screen !== 'lesson' && (
             <div className="workspace-top">
-              <button type="button" className="back-button" onClick={goBack} aria-label={t('Back')}><ArrowLeft size={18} /> {t('Back')}</button>
+              <button type="button" className="back-button" onClick={goBack} aria-label={'Back'}><ArrowLeft size={18} /> {'Back'}</button>
               <div className="workflow">
                 {[
                   ['lesson', 'Lesson Plan'],
@@ -385,18 +370,27 @@ function App() {
                   ['worksheet', 'Worksheet'],
                 ].map(([id, label], index) => (
                   <button type="button" key={id} className={screen.startsWith(id) ? 'current' : ''} onClick={() => setScreen(id as Screen)}>
-                    <span>{index + 1}</span>{t(label)}
+                    <span>{index + 1}</span>{label}
                   </button>
                 ))}
               </div>
-              <button type="button" className="clear-button" onClick={() => setScreen('toolbox')} aria-label={t('Back to tools')}>{t('Back to tools')}</button>
+              <button type="button" className="clear-button" onClick={() => setScreen('toolbox')} aria-label={'Back to tools'}>{'Back to tools'}</button>
             </div>
           )}
 
-          {(screen === 'lesson' || screen === 'lesson-result') && (
+          {screen === 'lesson' && (
+            <Suspense fallback={<div className="activity-empty" role="status">{'Loading lesson settings...'}</div>}>
+              <LessonSettingsWorkspace
+                settings={lessonSettings}
+                onChange={setLessonSettings}
+                onBack={() => navigateTo('toolbox')}
+              />
+            </Suspense>
+          )}
+
+          {screen === 'lesson-result' && (
             <ToolPanel
               key="lesson"
-              t={t}
               kind="lesson"
               screen={screen}
               level={level}
@@ -427,7 +421,6 @@ function App() {
           {(screen === 'material' || screen === 'material-result') && (
             <ToolPanel
               key="material"
-              t={t}
               kind="material"
               screen={screen}
               level={level}
@@ -458,7 +451,6 @@ function App() {
           {(screen === 'quiz' || screen === 'quiz-result') && (
             <ToolPanel
               key="quiz"
-              t={t}
               kind="quiz"
               screen={screen}
               level={level}
@@ -489,7 +481,6 @@ function App() {
           {(screen === 'worksheet' || screen === 'worksheet-result') && (
             <ToolPanel
               key="worksheet"
-              t={t}
               kind="worksheet"
               screen={screen}
               level={level}
@@ -524,7 +515,6 @@ function App() {
 }
 
 interface ToolPanelProps {
-  t: (text: string) => string
   kind: 'lesson' | 'material' | 'quiz' | 'worksheet'
   screen: Screen
   level: string
@@ -552,10 +542,10 @@ interface ToolPanelProps {
 }
 
 function ToolPanel(props: ToolPanelProps) {
-  const { t, kind, screen, level, objective, topic, strategy, lessonDuration, questionLimit, questionTypes, modelChoice, setLevel, setObjective, setTopic, setStrategy, setLessonDuration, setQuestionLimit, setQuestionTypes, setModelChoice, onEditScope, sourcePanel, setSourcePanel, onGenerate, onContinue, onExport } = props
+  const { kind, screen, level, objective, topic, strategy, lessonDuration, questionLimit, questionTypes, modelChoice, setLevel, setObjective, setTopic, setStrategy, setLessonDuration, setQuestionLimit, setQuestionTypes, setModelChoice, onEditScope, sourcePanel, setSourcePanel, onGenerate, onContinue, onExport } = props
   const result = screen.endsWith('result')
-  const title = t(kind === 'lesson' ? 'Lesson Plan' : kind === 'material' ? 'Material Generator' : kind === 'quiz' ? 'Quiz Generator' : 'Worksheet Generator')
-  const artifactName = t(kind === 'lesson' ? 'Lesson Plan' : kind === 'material' ? 'Reading Material' : kind === 'quiz' ? 'Quiz' : 'Worksheet')
+  const title = (kind === 'lesson' ? 'Lesson Plan' : kind === 'material' ? 'Material Generator' : kind === 'quiz' ? 'Quiz Generator' : 'Worksheet Generator')
+  const artifactName = (kind === 'lesson' ? 'Lesson Plan' : kind === 'material' ? 'Reading Material' : kind === 'quiz' ? 'Quiz' : 'Worksheet')
   const artifactNoun = kind === 'lesson' ? 'lesson plan' : kind === 'material' ? 'reading material' : kind === 'quiz' ? 'quiz' : 'worksheet'
   const [generationStage, setGenerationStage] = useState<GenerationStage>('scope')
   const [generationRun, setGenerationRun] = useState(0)
@@ -648,7 +638,7 @@ function ToolPanel(props: ToolPanelProps) {
   }
 
   if (result) {
-    const initialRequest = t('Create a {artifact} using this teaching scope.').replace('{artifact}', t(artifactNoun))
+    const initialRequest = 'Create a {artifact} using this teaching scope.'.replace('{artifact}', artifactNoun)
     const selectedModel = modelOptions.find((option) => option.id === modelChoice) ?? modelOptions[1]
     const initialProgressStage = followUps.length === 0 ? generationStage : 'complete'
     const outputReady = followUps.length > 0 || generationStage === 'complete'
@@ -658,19 +648,19 @@ function ToolPanel(props: ToolPanelProps) {
         <section className="conversation-main">
           <div className="scope-summary">
             <div className="scope-summary-heading">
-              <div><h2>{t('Teaching scope')}</h2><p>{t('Review or edit the lesson details.')}</p></div>
-            <Button variant="outline" size="sm" onClick={() => { setArtifactOpen(false); setSourcePanel(false); onEditScope() }}>{t('Edit scope')}</Button>
+              <div><h2>{'Teaching scope'}</h2><p>{'Review or edit the lesson details.'}</p></div>
+            <Button variant="outline" size="sm" onClick={() => { setArtifactOpen(false); setSourcePanel(false); onEditScope() }}>{'Edit scope'}</Button>
             </div>
             <div className="scope-chips">
-              <span><b>{t('Year / Form')}</b>{level}</span>
-              <span><b>{t('Topic')}</b>{topic}</span>
-              <span><b>{t('Learning focus')}</b>{t(objective)}</span>
-              <span><b>{t('Teaching approach')}</b>{t(strategy)}</span>
-              {kind === 'lesson' && <span><b>{t('Lesson duration')}</b>{t(lessonDuration)}</span>}
+              <span><b>{'Year / Form'}</b>{level}</span>
+              <span><b>{'Topic'}</b>{topic}</span>
+              <span><b>{'Learning focus'}</b>{objective}</span>
+              <span><b>{'Teaching approach'}</b>{strategy}</span>
+              {kind === 'lesson' && <span><b>{'Lesson duration'}</b>{lessonDuration}</span>}
               {(kind === 'quiz' || kind === 'worksheet') && (
                 <>
-                  <span><b>{t('Question types')}</b>{questionTypes.length ? questionTypes.map(t).join(', ') : t('None selected')}</span>
-                  <span><b>{t('Maximum questions')}</b>{questionLimit}</span>
+                  <span><b>{'Question types'}</b>{questionTypes.length ? questionTypes.join(', ') : 'None selected'}</span>
+                  <span><b>{'Maximum questions'}</b>{questionLimit}</span>
                 </>
               )}
             </div>
@@ -680,20 +670,20 @@ function ToolPanel(props: ToolPanelProps) {
             <div className="user-message">{initialRequest}</div>
             <AssistantMessage>
               <div className="assistant-intro">
-                <b>{t('English Teaching Assistant')}</b>
+                <b>{'English Teaching Assistant'}</b>
               </div>
-              <p className="assistant-copy">{outputReady ? t('Your {artifact} is ready to review.').replace('{artifact}', t(artifactNoun)) : t('I’m reviewing your teaching scope and preparing the requested materials.')}</p>
-              <GenerationProgress t={t} stage={initialProgressStage} />
+              <p className="assistant-copy">{outputReady ? 'Your {artifact} is ready to review.'.replace('{artifact}', artifactNoun) : 'I’m reviewing your teaching scope and preparing the requested materials.'}</p>
+              <GenerationProgress stage={initialProgressStage} />
               {outputReady && (
                 <>
                   <div className="artifact-card">
                     <span className="artifact-card-mark" aria-hidden="true"><FileText size={20} /></span>
                     <div className="artifact-card-copy">
                       <b>{artifactName}</b>
-                      <span>{t('Open the artefact to edit or download it.')}</span>
+                      <span>{'Open the artefact to edit or download it.'}</span>
                     </div>
                     <div className="artifact-card-actions">
-                      <Button variant="outline" size="sm" onClick={() => { setArtifactOpen(true); setArtifactFullscreen(true); setSourcePanel(true) }}>{t('Review source alignment')}</Button>
+                      <Button variant="outline" size="sm" onClick={() => { setArtifactOpen(true); setArtifactFullscreen(true); setSourcePanel(true) }}>{'Review curriculum alignment'}</Button>
                       <button
                         ref={artifactTriggerRef}
                         type="button"
@@ -702,13 +692,13 @@ function ToolPanel(props: ToolPanelProps) {
                         aria-expanded={artifactOpen}
                         onClick={() => { setSourcePanel(false); setArtifactOpen(true) }}
                       >
-                        {t('Open artefact')} <ArrowRight size={16} />
+                        {'Open artefact'} <ArrowRight size={16} />
                       </button>
                     </div>
                   </div>
                   <div className="conversation-next">
                     <Button variant="default" onClick={() => { setArtifactOpen(false); setSourcePanel(false); onContinue() }}>
-                      {t(kind === 'worksheet' ? 'Finish' : 'Next tool')} <ArrowRight size={16} />
+                      {(kind === 'worksheet' ? 'Finish' : 'Next tool')} <ArrowRight size={16} />
                     </Button>
                   </div>
                 </>
@@ -722,11 +712,11 @@ function ToolPanel(props: ToolPanelProps) {
                   <div className="user-message">{message}</div>
                   <AssistantMessage>
                     <div className="assistant-intro">
-                      <b>{t('English Teaching Assistant')}</b>
+                      <b>{'English Teaching Assistant'}</b>
                     </div>
-                    {isLatest ? <GenerationProgress t={t} stage={generationStage} compact /> : <GenerationProgress t={t} stage="complete" compact />}
+                    {isLatest ? <GenerationProgress stage={generationStage} compact /> : <GenerationProgress stage="complete" compact />}
                     {(!isLatest || generationStage === 'complete') && (
-                      <p className="follow-up-acknowledgement">{t('Your request is noted.')}</p>
+                      <p className="follow-up-acknowledgement">{'Your request is noted.'}</p>
                     )}
                   </AssistantMessage>
                 </div>
@@ -768,40 +758,40 @@ function ToolPanel(props: ToolPanelProps) {
               <p>{level} · English</p>
             </div>
             <div className="artifact-header-actions">
-              <button type="button" className="artifact-close artifact-fullscreen" onClick={() => setArtifactFullscreen(!artifactFullscreen)} aria-label={t(artifactFullscreen ? 'Exit full screen' : 'Full screen')} title={t(artifactFullscreen ? 'Exit full screen' : 'Full screen')} tabIndex={artifactOpen ? 0 : -1}>
+              <button type="button" className="artifact-close artifact-fullscreen" onClick={() => setArtifactFullscreen(!artifactFullscreen)} aria-label={(artifactFullscreen ? 'Exit full screen' : 'Full screen')} title={(artifactFullscreen ? 'Exit full screen' : 'Full screen')} tabIndex={artifactOpen ? 0 : -1}>
                 {artifactFullscreen ? <Minimize2 size={20} /> : <Maximize2 size={20} />}
-                <span>{t(artifactFullscreen ? 'Exit full screen' : 'Full screen')}</span>
+                <span>{(artifactFullscreen ? 'Exit full screen' : 'Full screen')}</span>
               </button>
-              <button ref={artifactCloseRef} type="button" className="artifact-close" onClick={() => { setArtifactOpen(false); setArtifactFullscreen(false) }} aria-label={t('Close artefact panel')} tabIndex={artifactOpen ? 0 : -1}>
+              <button ref={artifactCloseRef} type="button" className="artifact-close" onClick={() => { setArtifactOpen(false); setArtifactFullscreen(false) }} aria-label={'Close artefact panel'} tabIndex={artifactOpen ? 0 : -1}>
                 <X size={20} />
               </button>
             </div>
           </header>
           <div className="artifact-panel-toolbar">
-            <Button ref={alignmentTriggerRef} variant="outline" size="sm" aria-expanded={sourcePanel} aria-controls="alignment-review" onClick={() => { if (!sourcePanel) setArtifactFullscreen(true); setSourcePanel(!sourcePanel) }}>{t('Review source alignment')}</Button>
+            <Button ref={alignmentTriggerRef} variant="outline" size="sm" aria-expanded={sourcePanel} aria-controls="alignment-review" onClick={() => { if (!sourcePanel) setArtifactFullscreen(true); setSourcePanel(!sourcePanel) }}>{'Review curriculum alignment'}</Button>
             <Button variant="outline" size="sm" aria-pressed={artifactEditing} onClick={() => setArtifactEditing((editing) => !editing)}>
               {artifactEditing ? <Check size={16} /> : <Pencil size={16} />}
-              {t(artifactEditing ? 'Save changes' : 'Edit')}
+              {(artifactEditing ? 'Save changes' : 'Edit')}
             </Button>
-            <Button variant="default" size="sm" onClick={downloadArtifact}><Download size={16} /> {t('Download Word')}</Button>
+            <Button variant="default" size="sm" onClick={downloadArtifact}><Download size={16} /> {'Download Word'}</Button>
           </div>
-          {downloaded && <div className="download-notice" role="status"><Check size={15} /> {t('Word document downloaded')}</div>}
-          {downloadError && <p className="download-error" role="alert">{t(downloadError)}</p>}
+          {downloaded && <div className="download-notice" role="status"><Check size={15} /> {'Word document downloaded'}</div>}
+          {downloadError && <p className="download-error" role="alert">{downloadError}</p>}
           <div className="artifact-panel-workspace">
             {sourcePanel && (
-              <aside id="alignment-review" className="source-panel" aria-label={t('Sources and curriculum alignment')} tabIndex={0}>
-                <div className="source-panel-heading"><h2>{t('Sources & curriculum alignment')}</h2><button type="button" onClick={() => { setSourcePanel(false); alignmentTriggerRef.current?.focus() }} aria-label={t('Close')}><X size={18} /></button></div>
-                <SourcePanel t={t} kind={kind} />
+              <aside id="alignment-review" className="source-panel" aria-label={'References and curriculum alignment'} tabIndex={0}>
+                <div className="source-panel-heading"><h2>{'References & curriculum alignment'}</h2><button type="button" onClick={() => { setSourcePanel(false); alignmentTriggerRef.current?.focus() }} aria-label={'Close'}><X size={18} /></button></div>
+                <SourcePanel kind={kind} />
               </aside>
             )}
-            <div className="artifact-panel-content" role="region" aria-label={t('Artefact content')} tabIndex={0}>
+            <div className="artifact-panel-content" role="region" aria-label={'Artefact content'} tabIndex={0}>
               <div
                 ref={artifactRef}
                 className={`artifact-editor${artifactEditing ? ' editing' : ''}`}
                 contentEditable={artifactEditing}
                 suppressContentEditableWarning
                 role={artifactEditing ? 'textbox' : undefined}
-                aria-label={artifactEditing ? t('Editable artefact') : undefined}
+                aria-label={artifactEditing ? 'Editable artefact' : undefined}
                 aria-multiline={artifactEditing}
                 tabIndex={artifactEditing ? 0 : undefined}
                 onPaste={(event) => {
@@ -835,27 +825,27 @@ function ToolPanel(props: ToolPanelProps) {
         </aside>
 
         <form className="chat-composer" ref={composerRef} onSubmit={submitFollowUp}>
-          <label htmlFor="follow-up-message">{t('Follow-up request')}</label>
+          <label htmlFor="follow-up-message">{'Follow-up request'}</label>
           <textarea
             id="follow-up-message"
             value={followUpText}
             onChange={(event) => setFollowUpText(event.target.value)}
-            placeholder={t('For example, add a lesson hook...')}
+            placeholder={'For example, add a lesson hook...'}
             rows={1}
             disabled={generationStage !== 'complete'}
           />
           <div className="composer-footer">
             <div className="model-control">
-              <label htmlFor="assistant-model">{t('Model')}</label>
+              <label htmlFor="assistant-model">{'Model'}</label>
               <select id="assistant-model" value={modelChoice} onChange={(event) => {
                 if (isModelChoice(event.target.value)) setModelChoice(event.target.value)
               }}>
-              {modelOptions.map((option) => <option key={option.id} value={option.id}>{t(option.label)}</option>)}
+              {modelOptions.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
               </select>
-              <span>{t(selectedModel.description)}</span>
+              <span>{selectedModel.description}</span>
             </div>
             <Button variant="default" size="sm" type="submit" disabled={!followUpText.trim() || generationStage !== 'complete'}>
-              <Send size={15} /> {t('Send')}
+              <Send size={15} /> {'Send'}
             </Button>
           </div>
         </form>
@@ -867,52 +857,52 @@ function ToolPanel(props: ToolPanelProps) {
     <div className="generator-layout">
       <div className="generator-header">
         <span className="generator-icon">{kind === 'lesson' ? <LayoutList /> : kind === 'material' ? <BookOpen /> : kind === 'quiz' ? <ClipboardCheck /> : <FileText />}</span>
-        <div><span className="section-kicker">{t('ENGLISH')} · {level}</span><h1>{title}</h1><p>{t('Create English teaching content for your classroom.')}</p></div>
+        <div><span className="section-kicker">{'ENGLISH'} · {level}</span><h1>{title}</h1><p>{'Create English teaching content for your classroom.'}</p></div>
       </div>
 
       <div className="generator-grid">
         <section className="generator-form">
-          <h2>{t('Lesson setup')}</h2>
+          <h2>{'Lesson setup'}</h2>
           <label className="field">
-            <span>{t('Year / Form')}</span>
+            <span>{'Year / Form'}</span>
             <select value={level} onChange={(event) => setLevel(event.target.value)}>
               {levels.map((item) => <option key={item}>{item}</option>)}
             </select>
           </label>
           <label className="field">
-            <span>{t('Learning focus')}</span>
+            <span>{'Learning focus'}</span>
             <select value={objective} onChange={(event) => setObjective(event.target.value)}>
-              <option value="Identify main ideas and supporting details">{t('Identify main ideas and supporting details')}</option>
-              <option value="Make inferences using textual evidence">{t('Make inferences using textual evidence')}</option>
-              <option value="Understand vocabulary in context">{t('Understand vocabulary in context')}</option>
+              <option value="Identify main ideas and supporting details">{'Identify main ideas and supporting details'}</option>
+              <option value="Make inferences using textual evidence">{'Make inferences using textual evidence'}</option>
+              <option value="Understand vocabulary in context">{'Understand vocabulary in context'}</option>
             </select>
           </label>
 
           <label className="field">
-            <span>{t(kind === 'material' ? 'Passage topic' : 'Lesson topic')}</span>
+            <span>{(kind === 'material' ? 'Passage topic' : 'Lesson topic')}</span>
             <input value={topic} onChange={(event) => setTopic(event.target.value)} />
           </label>
 
           <label className="field">
-            <span>{t('Teaching approach')}</span>
+            <span>{'Teaching approach'}</span>
             <select value={strategy} onChange={(event) => setStrategy(event.target.value)}>
-              <option value="Guided reading and pair discussion">{t('Guided reading and pair discussion')}</option>
-              <option value="Explicit teacher modelling">{t('Explicit teacher modelling')}</option>
-              <option value="Collaborative discussion">{t('Collaborative discussion')}</option>
+              <option value="Guided reading and pair discussion">{'Guided reading and pair discussion'}</option>
+              <option value="Explicit teacher modelling">{'Explicit teacher modelling'}</option>
+              <option value="Collaborative discussion">{'Collaborative discussion'}</option>
             </select>
           </label>
 
           {kind === 'lesson' && (
             <label className="field">
-              <span>{t('Lesson duration')}</span>
-              <select value={lessonDuration} onChange={(event) => setLessonDuration(event.target.value)}><option value="40 minutes">{t('40 minutes')}</option><option value="80 minutes">{t('80 minutes')}</option></select>
+              <span>{'Lesson duration'}</span>
+              <select value={lessonDuration} onChange={(event) => setLessonDuration(event.target.value)}><option value="40 minutes">{'40 minutes'}</option><option value="80 minutes">{'80 minutes'}</option></select>
             </label>
           )}
 
           {(kind === 'quiz' || kind === 'worksheet') && (
             <>
               <fieldset className="type-options">
-                <legend>{t('Question types')}</legend>
+                <legend>{'Question types'}</legend>
                 {(['Multiple choice', 'Matching', 'Fill in the blanks'] as const).map((questionType) => (
                   <label key={questionType}>
                     <input
@@ -924,39 +914,39 @@ function ToolPanel(props: ToolPanelProps) {
                           : questionTypes.filter((selectedType) => selectedType !== questionType),
                       )}
                     />
-                    {t(questionType)}
+                    {questionType}
                   </label>
                 ))}
               </fieldset>
               <label className="field">
-                <span>{t('Maximum number of questions')}</span>
+                <span>{'Maximum number of questions'}</span>
                 <select value={questionLimit} onChange={(event) => setQuestionLimit(event.target.value)}><option>5</option><option>10</option><option>15</option></select>
               </label>
-              {questionTypes.length === 0 && <p className="field-error" role="alert">{t('Select at least one question type to continue.')}</p>}
+              {questionTypes.length === 0 && <p className="field-error" role="alert">{'Select at least one question type to continue.'}</p>}
             </>
           )}
 
           {kind === 'material' && (
-            <div className="format-note"><FileText size={16} /><span>{t('Line numbers will be added, and comprehension questions will match the relevant passage lines.')}</span></div>
+            <div className="format-note"><FileText size={16} /><span>{'Line numbers will be added, and comprehension questions will match the relevant passage lines.'}</span></div>
           )}
 
           <Button variant="default" size="lg" onClick={beginGeneration} disabled={(kind === 'quiz' || kind === 'worksheet') && questionTypes.length === 0}>
-            <Sparkles size={17} /> {t('Start in chat')}
+            <Sparkles size={17} /> {'Start in chat'}
           </Button>
         </section>
 
         <aside className="context-card">
-          <h2>{t('Lesson context')}</h2>
+          <h2>{'Lesson context'}</h2>
           <dl>
-            <div><dt>{t('Year / Form')}</dt><dd>{level}</dd></div>
-            <div><dt>{t('Learning focus')}</dt><dd>{t(objective)}</dd></div>
-            <div><dt>{t('Topic')}</dt><dd>{topic}</dd></div>
-            <div><dt>{t('Teaching approach')}</dt><dd>{t(strategy)}</dd></div>
-            <div><dt>{t('Difficulty')}</dt><dd>{t('SECG / KS3 with support')}</dd></div>
+            <div><dt>{'Year / Form'}</dt><dd>{level}</dd></div>
+            <div><dt>{'Learning focus'}</dt><dd>{objective}</dd></div>
+            <div><dt>{'Topic'}</dt><dd>{topic}</dd></div>
+            <div><dt>{'Teaching approach'}</dt><dd>{strategy}</dd></div>
+            <div><dt>{'Difficulty'}</dt><dd>{'SECG / KS3 with support'}</dd></div>
           </dl>
           <div className="alignment-summary">
-            <span><Check size={14} /> {t('Curriculum alignment')}</span>
-            <p>{t('Review curriculum alignment and key terminology.')}</p>
+            <span><Check size={14} /> {'Curriculum alignment'}</span>
+            <p>{'Review curriculum alignment and key terminology.'}</p>
           </div>
         </aside>
       </div>
@@ -973,16 +963,16 @@ function AssistantMessage({ children }: { children: ReactNode }) {
   )
 }
 
-function GenerationProgress({ stage, compact = false, t }: { stage: GenerationStage; compact?: boolean; t: (text: string) => string }) {
+function GenerationProgress({ stage, compact = false }: { stage: GenerationStage; compact?: boolean; }) {
   const steps = [
-    { id: 'scope', label: t('Reviewing the teaching scope') },
-    { id: 'sources', label: t('Simulating a source review') },
-    { id: 'draft', label: t('Preparing your materials') },
+    { id: 'scope', label: 'Reviewing the teaching scope' },
+    { id: 'sources', label: 'Simulating a reference review' },
+    { id: 'draft', label: 'Preparing your materials' },
   ] as const
   const currentIndex = steps.findIndex((step) => step.id === stage)
 
   return (
-    <ol className={`generation-progress${compact ? ' compact' : ''}`} aria-label={t('Generation progress')} aria-live="polite">
+    <ol className={`generation-progress${compact ? ' compact' : ''}`} aria-label={'Generation progress'} aria-live="polite">
       {steps.map((step, index) => {
         const complete = stage === 'complete' || index < currentIndex
         const active = stage !== 'complete' && index === currentIndex
@@ -990,7 +980,7 @@ function GenerationProgress({ stage, compact = false, t }: { stage: GenerationSt
           <li key={step.id} className={complete ? 'complete' : active ? 'active' : ''}>
             <span className="progress-mark" aria-hidden="true">{complete ? <Check size={13} /> : index + 1}</span>
             <span>{step.label}</span>
-            {active && <span className="progress-state">{t('In progress')}</span>}
+            {active && <span className="progress-state">{'In progress'}</span>}
           </li>
         )
       })}
@@ -1119,7 +1109,7 @@ function WorksheetResult() {
   )
 }
 
-function SourcePanel({ t, kind }: { t: (text: string) => string; kind: ToolPanelProps['kind'] }) {
+function SourcePanel({ kind }: { kind: ToolPanelProps['kind'] }) {
   const examples = {
     lesson: {
       activity: 'Teaching sequence: students sort topic statements and supporting details.',
@@ -1143,32 +1133,32 @@ function SourcePanel({ t, kind }: { t: (text: string) => string; kind: ToolPanel
   return (
     <div className="source-content">
       <div className="source-example-notice" role="note">
-        <b>{t('Illustrative example · S2 reading')}</b>
-        <p>{t('This is a prepared example, not an actual alignment check. It may not match your selected scope, edits or follow-up requests.')}</p>
+        <b>{'Illustrative example · S2 reading'}</b>
+        <p>{'This is a prepared example, not an actual alignment check. It may not match your selected scope, edits or follow-up requests.'}</p>
       </div>
       <section>
-        <h3>{t('Example learning objective')}</h3>
-        <p>{t('Identify main ideas and their supporting details.')}</p>
+        <h3>{'Example learning objective'}</h3>
+        <p>{'Identify main ideas and their supporting details.'}</p>
       </section>
       <section>
-        <h3>{t('Where it appears in the sample')}</h3>
-        <p>{t(example.activity)}</p>
+        <h3>{'Where it appears in the sample'}</h3>
+        <p>{example.activity}</p>
       </section>
       <section>
-        <h3>{t('Why it may fit')}</h3>
-        <p>{t(example.explanation)}</p>
+        <h3>{'Why it may fit'}</h3>
+        <p>{example.explanation}</p>
       </section>
       <section>
-        <h3>{t('Reference for teacher review')}</h3>
-        <p>{t('The EDB junior secondary supplement suggests distinguishing main ideas from supporting details, including by sorting sentences into those categories (page 43).')}</p>
-        <p>{t('This reference was chosen for the prepared example. The prototype does not search sources or verify alignment.')}</p>
+        <h3>{'Reference for teacher review'}</h3>
+        <p>{'The EDB junior secondary supplement suggests distinguishing main ideas from supporting details, including by sorting sentences into those categories (page 43).'}</p>
+        <p>{'This reference was chosen for the prepared example. The prototype does not search curriculum references or verify alignment.'}</p>
         <a href="https://www.edb.gov.hk/attachment/en/curriculum-development/kla/eng-edu/Curriculum%20Document/ELE%20JS%20Supplement%202018.pdf#page=49" target="_blank" rel="noreferrer">
-          {t('Open the EDB supplement, page 43 (opens in a new tab)')}
+          {'Open the EDB supplement, page 43 (opens in a new tab)'}
         </a>
       </section>
       <section>
-        <h3>{t('Teacher review needed')}</h3>
-        <p>{t('Check the relevant curriculum guidance, year level and the current artefact before using it in class.')}</p>
+        <h3>{'Teacher review needed'}</h3>
+        <p>{'Check the relevant curriculum guidance, year level and the current artefact before using it in class.'}</p>
       </section>
     </div>
   )

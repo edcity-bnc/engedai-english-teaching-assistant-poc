@@ -10,6 +10,16 @@
   --poc-border: var(--edcity-color-edcity-branded-border);
   --poc-border-subtle: var(--edcity-color-edcity-branded-surface-default-border-subtle);
   --poc-radius: var(--edcity-radius-xl);
+  --poc-font-title: 2rem;
+  --poc-font-section: 1.5rem;
+  --poc-font-subsection: 1.25rem;
+  --poc-font-detail: 1.125rem;
+  --poc-font-body: 1rem;
+  --poc-font-helper: 0.875rem;
+  --poc-space-related: 0.5rem;
+  --poc-space-control: 0.75rem;
+  --poc-space-group: 1.5rem;
+  --poc-space-section: 2rem;
 
   font-family: var(--edcity-font-body), "Noto Sans HK", sans-serif;
   color: var(--poc-body);
@@ -22,7 +32,6 @@
 
 :root[data-text-size="large"] { font-size: 112.5%; }
 :root[data-text-size="largest"] { font-size: 125%; }
-:root:lang(zh-Hans) { font-family: var(--edcity-font-body), "Noto Sans SC", "Noto Sans HK", sans-serif; }
 
 * { box-sizing: border-box; }
 
@@ -30,6 +39,8 @@ body {
   margin: 0;
   min-width: 0;
   min-height: 100vh;
+  font-size: var(--poc-font-body);
+  line-height: 1.6;
 }
 
 button, input, select, textarea { font: inherit; }
