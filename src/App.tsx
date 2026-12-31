@@ -2,7 +2,6 @@ import { lazy, Suspense, useEffect, useRef, useState, type FormEvent, type React
 import {
   ArrowLeft,
   ArrowRight,
-  BarChart3,
   BookOpen,
   Check,
   ClipboardCheck,
@@ -11,10 +10,8 @@ import {
   Gamepad2,
   GraduationCap,
   History,
-  Image,
   Layers3,
   LayoutList,
-  Map,
   Maximize2,
   MessageCircleQuestion,
   Minimize2,
@@ -23,7 +20,6 @@ import {
   Pencil,
   Presentation,
   Plus,
-  Search,
   Settings,
   Send,
   Sparkles,
@@ -124,7 +120,6 @@ function App() {
   const [questionLimit, setQuestionLimit] = useState('10')
   const [questionTypes, setQuestionTypes] = useState<QuestionType[]>(['Multiple choice', 'Matching'])
   const [modelChoice, setModelChoice] = useState<ModelChoice>('balanced')
-  const [search, setSearch] = useState('')
   const [sourcePanel, setSourcePanel] = useState(false)
 
   const isToolScreen = screen !== 'toolbox' && screen !== 'materials' && screen !== 'recent'
@@ -216,23 +211,6 @@ function App() {
             <History size={19} /><span className="sidebar-label">{'Recent sessions'}</span>
           </button>
         </nav>
-        <section className="sidebar-development" aria-label={'In development'}>
-          <h2 className="sidebar-section-title">{'More tools'}</h2>
-          {[
-            { label: 'Question bank', icon: ClipboardCheck },
-            { label: 'Image library', icon: Image },
-            { label: 'Class performance', icon: BarChart3 },
-            { label: 'Teaching map', icon: Map },
-          ].map(({ label, icon: Icon }) => {
-            const tooltip = `${label} — ${'In development'}`
-            return (
-              <button key={label} type="button" className="sidebar-nav-link sidebar-upcoming" aria-label={tooltip} data-tooltip={tooltip} disabled>
-                <Icon size={19} />
-                <span className="sidebar-label">{label}<small>{'In development'}</small></span>
-              </button>
-            )
-          })}
-        </section>
         <div className="sidebar-bottom">
           <details className="sidebar-settings-menu" hidden>
             <summary className="sidebar-nav-link" aria-label={'Accessibility settings'} data-tooltip={'Accessibility settings'}>
@@ -292,27 +270,9 @@ function App() {
           </section>
 
           <section className="tool-grid-section">
-            <div className="tool-filter-panel">
-              <div className="tool-filter-heading">
-                <h2>{'Find a tool'}</h2>
-                <button type="button" onClick={() => setSearch('')}>{'Reset'}</button>
-              </div>
-              <label className="search-box">
-                <Search size={17} />
-                <input aria-label={'Search English teaching tools'} value={search} onChange={(event) => setSearch(event.target.value)} placeholder={'Search English teaching tools'} />
-              </label>
-              <label className="field tool-year-filter">
-                <span>{'Year / Form'}</span>
-                <select value={level} onChange={(event) => setLevel(event.target.value)}>
-                  {levels.map((item) => <option key={item}>{item}</option>)}
-                </select>
-              </label>
-            </div>
             <div className="tool-category-grid">
               {toolGroups.map((group) => {
-                const groupTools = tools.filter((tool) =>
-                  tool.category === group.id && (tool.title.includes(search) || tool.description.includes(search)),
-                )
+                const groupTools = tools.filter((tool) => tool.category === group.id && tool.route)
                 if (groupTools.length === 0) return null
                 return (
                   <section className="tool-category" key={group.id} aria-labelledby={`tool-category-${group.id}`}>

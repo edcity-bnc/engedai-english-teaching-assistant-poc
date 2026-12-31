@@ -14,6 +14,9 @@ The English-only toolbox prioritises:
 3. Quiz Generator
 4. Worksheet Generator
 
+The toolbox shows only available tools; in-development tools are hidden.
+Year/Form remains available within the relevant tool settings.
+
 The Lesson Plan entry is a settings-only workspace. Teachers explicitly include
 reading, writing or speaking skills, browse LPF learning examples for each skill, or
 create and edit custom goals. Search and source-dimension browsing retain
