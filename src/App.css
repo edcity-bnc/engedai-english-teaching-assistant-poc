@@ -99,8 +99,7 @@
 .tool-category-cards { display: grid; gap: 1rem; }
 .tool-card { position: relative; min-height: 142px; display: grid; grid-template-columns: 44px minmax(0, 1fr) 20px; gap: 14px; align-items: start; border: 1px solid var(--poc-border); border-radius: var(--poc-radius); padding: 20px; background: var(--poc-surface); color: var(--poc-body); text-align: left; transition: border-color .16s, box-shadow .16s, transform .16s; }
 .tool-card:enabled:hover { border-color: var(--poc-primary); box-shadow: 0 4px 12px var(--edcity-color-alpha-black-no-switch-alpha-10); transform: translateY(-1px); }
-.tool-card.recommended { border-color: var(--poc-primary); background: var(--poc-primary-soft); }
-.tool-card-badge { position: absolute; top: -13px; right: 12px; border-radius: var(--edcity-radius-full); padding: 3px 8px; background: var(--poc-primary); color: var(--edcity-color-raw-white); font-size: .875rem; font-weight: 700; white-space: nowrap; }
+.tool-card-badge { position: absolute; top: -13px; right: 12px; border-radius: var(--edcity-radius-full); padding: 3px 8px; background: var(--poc-primary); color: var(--edcity-color-raw-white); font-size: .75rem; font-weight: 700; white-space: nowrap; }
 .tool-card.in-development { cursor: not-allowed; background: var(--poc-page); }
 .tool-card.in-development .tool-icon { color: var(--poc-muted); }
 .tool-card-status { align-self: flex-start; margin-top: 2px; border-radius: var(--edcity-radius-full); padding: 3px 7px; background: var(--poc-surface); color: var(--poc-muted); font-size: .875rem; font-weight: 700; }
