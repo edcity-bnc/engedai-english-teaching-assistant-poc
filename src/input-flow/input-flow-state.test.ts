@@ -47,3 +47,19 @@ test('teacher-entered goals share the two-goal limit with selected examples', ()
   assert.throws(() => setCustomGoal(state, 'reading', 'Another goal'), /two/i)
   assert.equal(setCustomGoal(state, 'grammar', 'Use present tense').customGoals.grammar, 'Use present tense')
 })
+
+test('each stage and skill offers selectable examples in more than one category', () => {
+  for (const stage of [1, 2, 3, 4] as const) {
+    for (const skill of ['reading', 'writing', 'speaking'] as const) {
+      const options = goalOptions.filter((goal) => goal.stage === stage && goal.skill === skill)
+      const first = options[0]
+      const otherCategory = options.find((goal) => goal.dimension !== first?.dimension)
+      assert.ok(first && otherCategory, `KS${stage} ${skill} needs more than one category`)
+      let state: FlowState = { ...initialFlowState, stage, skills: [skill] }
+      state = setFlowGoal(state, first.id, true)
+      state = setFlowGoal(state, otherCategory.id, true)
+      assert.deepEqual(state.goals, [first.id, otherCategory.id])
+      assert.deepEqual(setFlowGoal(state, first.id, false).goals, [otherCategory.id])
+    }
+  }
+})

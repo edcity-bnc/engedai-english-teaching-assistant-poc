@@ -24,6 +24,11 @@ goals, text types, activities and emphases are limited to two each.
 Selections remain in memory across navigation and reset on reload. The flow
 does not generate or save a lesson plan. Its examples are illustrative, with
 links to the official reference documents.
+For KS1–KS2, reading, writing and speaking choices are a limited set of
+original examples inspired by Appendix 5 of the 2025 primary curriculum, not
+official wording or a comprehensive list. KS3–KS4 choices are similarly
+illustrative examples inspired by Appendix 5 of the 2017 curriculum guide.
+Vocabulary and grammar goals are teacher-entered.
 
 ### Archived lesson workspace
 

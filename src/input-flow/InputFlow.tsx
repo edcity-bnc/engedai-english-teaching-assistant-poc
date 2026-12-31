@@ -136,19 +136,22 @@ export default function InputFlow({ state, setState, onBack }: {
                 const label = flowSkills.find((item) => item.id === skill)?.label
                 if (!label) throw new Error(`Unknown skill: ${skill}`)
                 const isPointerSkill = skill === 'reading' || skill === 'writing' || skill === 'speaking'
+                const isPrimary = state.stage === 1 || state.stage === 2
                 const options = goalOptions.filter((goal) => goal.skill === skill && goal.stage === state.stage)
                 const dimensions = [...new Set(options.map((goal) => goal.dimension))]
                 const custom = state.customGoals[skill] ?? ''
                 return (
                   <section className="flow-goal-group" key={skill} aria-labelledby={`flow-goal-${skill}`}>
                     <div className="flow-goal-header">
-                      <h4 id={`flow-goal-${skill}`}>{label}{state.stage && isPointerSkill ? ` · ATM ${state.stage * 2}` : ''}</h4>
-                      {isPointerSkill && <SourceLink href={sourceLinks[skill]}>{`View ${label.toLowerCase()} LPF poster`}</SourceLink>}
+                      <h4 id={`flow-goal-${skill}`}>{label}{state.stage && isPointerSkill ? ` · KS${state.stage}` : ''}</h4>
+                      {isPointerSkill && state.stage && (isPrimary
+                        ? <SourceLink href={sourceLinks.primaryGoals}>2025 primary curriculum, Appendix 5</SourceLink>
+                        : <SourceLink href={sourceLinks.secondaryGoals[skill]}>2017 curriculum guide, Appendix 5</SourceLink>)}
                     </div>
                     {isPointerSkill && !state.stage && <p className="flow-hint">Choose a key stage to see illustrative examples.</p>}
-                    {isPointerSkill && state.stage && <p className="flow-hint">Illustrative examples</p>}
+                    {isPointerSkill && state.stage && <p className="flow-hint">Original examples inspired by the curriculum; not an exhaustive or official list.</p>}
                     {dimensions.map((dimension) => <fieldset className="flow-goal-dimension" key={dimension}>
-                      <legend className={skill === 'reading' ? 'screen-reader-only' : undefined}>{dimension}</legend>
+                      <legend>{dimension}</legend>
                       {options.filter((goal) => goal.dimension === dimension).map((goal) => {
                         const checked = state.goals.includes(goal.id)
                         return <label className="flow-goal-option" key={goal.id}>
