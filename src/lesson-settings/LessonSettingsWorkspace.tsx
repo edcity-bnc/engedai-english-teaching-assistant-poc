@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, BookOpen, Plus, Target } from 'lucide-react'
+import { ArrowLeft, Plus } from 'lucide-react'
 import { Button, Checkbox, Field, FieldDescription, FieldError, FieldGroup, FieldLabel, Textarea } from '@edcity-bnc/design-system'
 import { sourceGoals, sourceModules } from './catalogue'
 import { ConfirmationDialog } from './ConfirmationDialog'
@@ -245,22 +245,6 @@ export function LessonSettingsWorkspace({ settings, onChange, onBack }: Workspac
             </nav>
           </aside>
           <div className="lesson-sections">
-            <section className="lesson-start-section" aria-labelledby="lesson-start-title">
-              <h2 id="lesson-start-title">Choose your starting point</h2>
-              <p>Use a starting point below, or enter your settings directly.</p>
-              <div className="lesson-start-actions">
-                <Button id="lesson-start-goals" variant="default" size="lg" className="lesson-start-button" aria-labelledby="lesson-start-goals-label" aria-describedby="lesson-start-goals-description" aria-haspopup="dialog" disabled={Boolean(editor)} onClick={(event) => setGoalPicker({ trigger: event.currentTarget })}>
-                  <Target size={24} aria-hidden="true" />
-                  <span className="lesson-start-copy"><strong id="lesson-start-goals-label">Start with learning goals</strong><small id="lesson-start-goals-description">Browse curriculum learning goals.</small></span>
-                  <ArrowRight size={20} aria-hidden="true" />
-                </Button>
-                <Button id="lesson-start-topic" variant="default" size="lg" className="lesson-start-button" aria-labelledby="lesson-start-topic-label" aria-describedby="lesson-start-topic-description" aria-haspopup="dialog" disabled={Boolean(editor)} onClick={(event) => setContextPicker({ trigger: event.currentTarget })}>
-                  <BookOpen size={24} aria-hidden="true" />
-                  <span className="lesson-start-copy"><strong id="lesson-start-topic-label">Start with a theme or topic</strong><small id="lesson-start-topic-description">Browse suggested modules and units.</small></span>
-                  <ArrowRight size={20} aria-hidden="true" />
-                </Button>
-              </div>
-            </section>
             {issues.length > 0 && (
               <section id="lesson-errors" className="lesson-error-summary" tabIndex={-1} aria-labelledby="lesson-errors-title">
                 <h2 id="lesson-errors-title">{'Complete the required settings'}</h2>

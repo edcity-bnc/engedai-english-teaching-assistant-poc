@@ -13,9 +13,8 @@ The English-only toolbox prioritises:
 3. Quiz Generator
 4. Worksheet Generator
 
-The Lesson Plan entry is a settings-only workspace. Both "Start with" actions
-open working source pickers. Teachers explicitly include reading, writing or
-speaking skills, select representative source goals across milestones, or
+The Lesson Plan entry is a settings-only workspace. Teachers explicitly include
+reading, writing or speaking skills, browse curriculum goals for each skill, or
 create and edit custom goals. Search and source-dimension browsing retain
 provisional selections; Apply saves them, while Cancel, Close and Escape discard
 changes. The pickers are fullscreen on mobile and do not dismiss on outside clicks.
@@ -52,12 +51,10 @@ The right-hand guide explains the three numbered settings areas and supports
 free navigation, rather than a locked wizard. On narrow screens it sits above
 the settings. App navigation starts collapsed.
 Equal-width skill cards emphasise Reading, Writing and Speaking while retaining
-multiple selection. The two starting paths have equal primary emphasis; both
-open their existing pickers. Cards stack on narrow screens.
-Starting-point actions sit separately from the settings fields. Skills and
-their learning goals form one area; modules, themes and topics form a parallel
-area, so teachers can start with either. Required fields use red asterisks with
-accessible labels.
+multiple selection. Cards stack on narrow screens. Skills and their learning
+goals form one area; modules, themes and topics form a parallel area, so
+teachers can start with either. Required fields use red asterisks with accessible
+labels.
 The prototype UI shares a type and spacing hierarchy: page, section and
 subsection headings are distinct from labels, body and helper copy. Related
 content uses 8-12px gaps; field groups and main sections use 24-32px separation
