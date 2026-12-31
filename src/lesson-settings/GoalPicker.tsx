@@ -122,7 +122,7 @@ export function GoalPicker({ settings, initialSkill, returnFocus, onApply, onCan
                 <div key={skill}>
                   <h4>{skillLabels[skill]}</h4>
                   <ul className="lesson-picker-selected-list">
-                    {goals.map((goal) => <li key={goal.id}><p>{formatSourceGoalText(goal.text)}</p><span className="lesson-item-kind">ATM {goal.atm}</span><Button variant="ghost" size="sm" aria-label={`Remove example: ${formatSourceGoalText(goal.text)}`} onClick={() => updateDraft(setSourceGoalSelected(draft, goal.skill, goal.id, false))}>Remove</Button></li>)}
+                    {goals.map((goal) => <li key={goal.id}><p>{formatSourceGoalText(goal.text)}</p><span className="lesson-item-kind">ATM {goal.atm}</span><Button variant="outline" size="sm" aria-label={`Remove example: ${formatSourceGoalText(goal.text)}`} onClick={() => updateDraft(setSourceGoalSelected(draft, goal.skill, goal.id, false))}>Remove</Button></li>)}
                   </ul>
                 </div>
               )

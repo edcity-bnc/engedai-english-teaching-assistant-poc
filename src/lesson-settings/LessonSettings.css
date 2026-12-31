@@ -138,6 +138,7 @@
 .lesson-picker-selected-list { display: grid; gap: var(--poc-space-related); list-style: none; padding: 0; margin: 0; }
 .lesson-picker-selected-list li { border-top: 1px solid var(--poc-border); padding-top: var(--poc-space-related); }
 .lesson-picker-selected-list .lesson-item-kind { display: block; }
+.lesson-picker-selected-list > li > .lesson-picker-selected-list:not(:empty) + .edcity-button { margin-top: var(--poc-space-related); }
 .lesson-selection-dialog select { width: 100%; min-height: 2.75rem; padding: 0.5rem; border: 1px solid var(--poc-border); border-radius: var(--edcity-radius-md); background: var(--poc-surface); color: var(--poc-body); }
 .lesson-selection-dialog :focus-visible { outline: 2px solid var(--poc-primary); outline-offset: 3px; }
 .lesson-field-help { color: var(--poc-muted); font-size: var(--poc-font-helper); line-height: 1.5; }

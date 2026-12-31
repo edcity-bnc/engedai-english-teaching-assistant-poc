@@ -276,8 +276,8 @@ export function LessonSettingsWorkspace({ settings, onChange, onBack }: Workspac
                       <li key={goal.id}>
                         <div><span className="lesson-item-kind">{(goal.kind === 'custom' ? 'Custom goal' : 'LPF learning example')}</span><p>{goalText(goal)}</p>{goal.kind === 'source' && <SourceGoalDetails id={goal.id} />}</div>
                         <div className="lesson-item-actions">
-                          {goal.kind === 'custom' && <Button id={`lesson-edit-goal-${goal.id}`} variant="ghost" size="sm" disabled={Boolean(editor)} aria-label={`${'Edit goal'}: ${goal.text}`} onClick={(event) => startEditor({ kind: 'goal', skill, id: goal.id, text: goal.text, editing: true }, event.currentTarget)}>{'Edit'}</Button>}
-                          <Button variant="ghost" size="sm" disabled={Boolean(editor)} aria-label={`${'Remove goal'}: ${goalText(goal)}`} onClick={() => { onChange(removeGoal(settings, skill, goal.id)); focusOn(`lesson-goals-${skill}`) }}>{'Remove'}</Button>
+                          {goal.kind === 'custom' && <Button id={`lesson-edit-goal-${goal.id}`} variant="outline" size="sm" disabled={Boolean(editor)} aria-label={`${'Edit goal'}: ${goal.text}`} onClick={(event) => startEditor({ kind: 'goal', skill, id: goal.id, text: goal.text, editing: true }, event.currentTarget)}>{'Edit'}</Button>}
+                          <Button variant="outline" size="sm" disabled={Boolean(editor)} aria-label={`${'Remove goal'}: ${goalText(goal)}`} onClick={() => { onChange(removeGoal(settings, skill, goal.id)); focusOn(`lesson-goals-${skill}`) }}>{'Remove'}</Button>
                         </div>
                       </li>
                     ))}
@@ -299,20 +299,20 @@ export function LessonSettingsWorkspace({ settings, onChange, onBack }: Workspac
                       <div className="lesson-topic-heading">
                         <TopicDescription topic={topic} />
                         <div className="lesson-item-actions">
-                          {topic.kind === 'custom' && <Button id={`lesson-edit-topic-${topic.id}`} variant="ghost" size="sm" disabled={Boolean(editor)} aria-label={`${'Edit topic'}: ${topic.text}`} onClick={(event) => startEditor({ kind: 'topic', id: topic.id, text: topic.text, editing: true }, event.currentTarget)}>{'Edit'}</Button>}
-                          <Button variant="ghost" size="sm" disabled={Boolean(editor)} aria-label={`${'Remove context'}: ${topicLabel(topic)}`} onClick={(event) => requestTopicRemoval(topic, event.currentTarget)}>{'Remove context'}</Button>
+                          {topic.kind === 'custom' && <Button id={`lesson-edit-topic-${topic.id}`} variant="outline" size="sm" disabled={Boolean(editor)} aria-label={`${'Edit topic'}: ${topic.text}`} onClick={(event) => startEditor({ kind: 'topic', id: topic.id, text: topic.text, editing: true }, event.currentTarget)}>{'Edit'}</Button>}
+                          <Button variant="outline" size="sm" disabled={Boolean(editor)} aria-label={`${'Remove context'}: ${topicLabel(topic)}`} onClick={(event) => requestTopicRemoval(topic, event.currentTarget)}>{'Remove context'}</Button>
                         </div>
                       </div>
                       <ul className="lesson-topic-children">
                         {topic.kind === 'source' && topic.unitIds.map((unit) => (
-                          <li key={unit}><div><span className="lesson-item-kind">{'Curriculum unit'}</span><p>{unit}</p></div><Button variant="ghost" size="sm" disabled={Boolean(editor)} aria-label={`${'Remove unit'}: ${unit} - ${topicLabel(topic)}`} onClick={() => removeUnit(topic.moduleId, unit)}>{'Remove unit'}</Button></li>
+                          <li key={unit}><div><span className="lesson-item-kind">{'Curriculum unit'}</span><p>{unit}</p></div><Button variant="outline" size="sm" disabled={Boolean(editor)} aria-label={`${'Remove unit'}: ${unit} - ${topicLabel(topic)}`} onClick={() => removeUnit(topic.moduleId, unit)}>{'Remove unit'}</Button></li>
                         ))}
                         {topic.subtopics.map((item) => (
                           <li key={item.id}>
                             <div><span className="lesson-item-kind">{'Custom subtopic'}</span><p>{item.text}</p></div>
                             <div className="lesson-item-actions">
-                              <Button id={`lesson-edit-subtopic-${item.id}`} variant="ghost" size="sm" disabled={Boolean(editor)} aria-label={`${'Edit subtopic'}: ${item.text} - ${topicLabel(topic)}`} onClick={(event) => startEditor({ kind: 'subtopic', parentId: topic.id, id: item.id, text: item.text, editing: true }, event.currentTarget)}>{'Edit'}</Button>
-                              <Button variant="ghost" size="sm" disabled={Boolean(editor)} aria-label={`${'Remove subtopic'}: ${item.text} - ${topicLabel(topic)}`} onClick={() => { onChange(removeCustomSubtopic(settings, topic.id, item.id)); focusOn(`lesson-topic-${topic.id}`) }}>{'Remove'}</Button>
+                              <Button id={`lesson-edit-subtopic-${item.id}`} variant="outline" size="sm" disabled={Boolean(editor)} aria-label={`${'Edit subtopic'}: ${item.text} - ${topicLabel(topic)}`} onClick={(event) => startEditor({ kind: 'subtopic', parentId: topic.id, id: item.id, text: item.text, editing: true }, event.currentTarget)}>{'Edit'}</Button>
+                              <Button variant="outline" size="sm" disabled={Boolean(editor)} aria-label={`${'Remove subtopic'}: ${item.text} - ${topicLabel(topic)}`} onClick={() => { onChange(removeCustomSubtopic(settings, topic.id, item.id)); focusOn(`lesson-topic-${topic.id}`) }}>{'Remove'}</Button>
                             </div>
                           </li>
                         ))}

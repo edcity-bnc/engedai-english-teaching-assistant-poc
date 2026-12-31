@@ -113,10 +113,10 @@ export function ContextPicker({ settings, returnFocus, onApply, onCancel }: Cont
                     <span className="lesson-item-kind">{'Key Stage'} {module.stage}</span>
                     <SourceModuleDetails id={topic.moduleId} />
                     <ul className="lesson-picker-selected-list">
-                      {topic.unitIds.map((unit) => <li key={unit}><p>{unit}</p><Button variant="ghost" size="sm" aria-label={`${'Deselect unit'}: ${unit} - ${'Key Stage'} ${module.stage}`} onClick={() => updateDraft(setSourceUnitSelected(draft, topic.moduleId, unit, false))}>{'Deselect unit'}</Button></li>)}
+                      {topic.unitIds.map((unit) => <li key={unit}><p>{unit}</p><Button variant="outline" size="sm" aria-label={`${'Deselect unit'}: ${unit} - ${'Key Stage'} ${module.stage}`} onClick={() => updateDraft(setSourceUnitSelected(draft, topic.moduleId, unit, false))}>{'Deselect unit'}</Button></li>)}
                       {topic.subtopics.map((item) => <li key={item.id}><span className="lesson-item-kind">{'Custom subtopic'}</span><p>{item.text}</p></li>)}
                     </ul>
-                    <Button variant="ghost" size="sm" aria-label={`${'Deselect module'}: ${module.name} - ${'Key Stage'} ${module.stage}`} onClick={() => selectModule(module, false)}>{'Deselect module'}</Button>
+                    <Button variant="outline" size="sm" aria-label={`${'Deselect module'}: ${module.name} - ${'Key Stage'} ${module.stage}`} onClick={() => selectModule(module, false)}>{'Deselect module'}</Button>
                   </li>
                 )
               })}
