@@ -29,10 +29,10 @@ import {
 } from 'lucide-react'
 import { Button } from '@edcity-bnc/design-system'
 import edcityLogo from '../../edcity-design-system/examples/assets/edcity-utility-logo.svg'
-import { createLessonSettings } from './lesson-settings/state'
+import { initialFlowState } from './input-flow/input-flow-state'
 import './App.css'
 
-const LessonSettingsWorkspace = lazy(() => import('./lesson-settings/LessonSettingsWorkspace').then((module) => ({ default: module.LessonSettingsWorkspace })))
+const InputFlow = lazy(() => import('./input-flow/InputFlow'))
 
 type Screen =
   | 'toolbox'
@@ -108,7 +108,7 @@ function serializeArtifact(node: Node): string {
 
 function App() {
   const [screen, setScreen] = useState<Screen>('toolbox')
-  const [lessonSettings, setLessonSettings] = useState(createLessonSettings)
+  const [flowState, setFlowState] = useState(initialFlowState)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true)
   const [sidebarTooltip, setSidebarTooltip] = useState<{ label: string; left: number; top: number } | null>(null)
   const [textSize, setTextSize] = useState<TextSize>('default')
@@ -340,9 +340,9 @@ function App() {
 
           {screen === 'lesson' && (
             <Suspense fallback={<div className="activity-empty" role="status">{'Loading lesson settings...'}</div>}>
-              <LessonSettingsWorkspace
-                settings={lessonSettings}
-                onChange={setLessonSettings}
+              <InputFlow
+                state={flowState}
+                setState={setFlowState}
                 onBack={() => navigateTo('toolbox')}
               />
             </Suspense>

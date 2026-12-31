@@ -17,7 +17,18 @@ The English-only toolbox prioritises:
 The toolbox shows only available tools; in-development tools are hidden.
 Year/Form remains available within the relevant tool settings.
 
-The Lesson Plan entry is a settings-only workspace. Teachers explicitly include
+The Lesson Plan entry opens the review-only input flow within EngEdAI.
+Teachers can choose a key stage, illustrative theme and learning goals,
+skills, text types, activities, curriculum emphases and duration. Skills,
+goals, text types, activities and emphases are limited to two each.
+Selections remain in memory across navigation and reset on reload. The flow
+does not generate or save a lesson plan. Its examples are illustrative, with
+links to the official reference documents.
+
+### Archived lesson workspace
+
+The previous settings-only workspace remains in the source without a
+user-facing link. It allowed teachers to explicitly include
 reading, writing or speaking skills, browse LPF learning examples for each skill, or
 create and edit custom goals. Search and source-dimension browsing retain
 selections; Save selections applies goal-picker changes, while Cancel, Close and
@@ -139,6 +150,7 @@ npm run dev
 npm run lint
 npm run build
 node --experimental-strip-types --test src/lesson-settings/model.test.ts scripts/build-preview-repo.test.mjs
+node --experimental-strip-types --test src/input-flow/input-flow-state.test.ts
 ```
 
 This project remains separate from the shared EdCity design-system repository.
