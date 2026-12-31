@@ -275,7 +275,7 @@ function App() {
                 const groupTools = tools.filter((tool) => tool.category === group.id && tool.route)
                 if (groupTools.length === 0) return null
                 return (
-                  <section className="tool-category" key={group.id} aria-labelledby={`tool-category-${group.id}`}>
+                  <section className="tool-category" key={group.id} data-category={group.id} aria-labelledby={`tool-category-${group.id}`}>
                     <h2 id={`tool-category-${group.id}`}>{group.title}</h2>
                     <div className="tool-category-cards">
                       {groupTools.map((tool) => {
