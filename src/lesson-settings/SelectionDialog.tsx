@@ -9,6 +9,7 @@ interface SelectionDialogProps {
   onInitialFocus: () => void
   onCancel: () => void
   onApply: () => void
+  applyLabel?: string
 }
 
 export function SelectionDialog(props: SelectionDialogProps) {
@@ -28,7 +29,7 @@ export function SelectionDialog(props: SelectionDialogProps) {
         footer={
           <>
             <Button variant="outline" onClick={props.onCancel}>{'Cancel'}</Button>
-            <Button onClick={props.onApply}>{'Apply selections'}</Button>
+            <Button onClick={props.onApply}>{props.applyLabel ?? 'Apply selections'}</Button>
           </>
         }
       >

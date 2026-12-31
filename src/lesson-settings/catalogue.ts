@@ -15,6 +15,10 @@ export const goalSources: Record<Skill, { id: string; title: string; publisher: 
   speaking: { id: 'edb-speaking-atm-2014', title: 'Speaking ATM poster', publisher: 'EDB', year: 2014 },
 }
 
+export function formatSourceGoalText(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
 // Selected illustrative pointers, not complete milestone outcomes or an attainment diagnosis.
 export const sourceGoals: readonly SourceGoal[] = [
   { id: 'R01', skill: 'reading', atm: 1, pdfPage: 2, text: 'recognise some high frequency words (e.g. the, you)' },

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Plus } from 'lucide-react'
 import { Button, Checkbox, Field, FieldDescription, FieldError, FieldGroup, FieldLabel, Textarea } from '@edcity-bnc/design-system'
-import { sourceGoals, sourceModules } from './catalogue'
+import { formatSourceGoalText, sourceGoals, sourceModules } from './catalogue'
 import { ConfirmationDialog } from './ConfirmationDialog'
 import { ContextPicker, SourceModuleDetails } from './ContextPicker'
 import { GoalPicker, SourceGoalDetails } from './GoalPicker'
@@ -36,7 +36,7 @@ function goalText(goal: LessonGoal): string {
   if (goal.kind === 'custom') return goal.text
   const source = sourceGoals.find((item) => item.id === goal.id)
   if (!source) throw new Error(`Unknown source goal: ${goal.id}`)
-  return source.text
+  return formatSourceGoalText(source.text)
 }
 
 function topicText(topic: LessonTopic): string {
@@ -274,7 +274,7 @@ export function LessonSettingsWorkspace({ settings, onChange, onBack }: Workspac
                   <ul className="lesson-saved-list">
                     {settings.goals[skill].map((goal) => (
                       <li key={goal.id}>
-                        <div><span className="lesson-item-kind">{(goal.kind === 'custom' ? 'Custom goal' : 'Curriculum learning goal')}</span><p>{goalText(goal)}</p>{goal.kind === 'source' && <SourceGoalDetails id={goal.id} />}</div>
+                        <div><span className="lesson-item-kind">{(goal.kind === 'custom' ? 'Custom goal' : 'LPF learning example')}</span><p>{goalText(goal)}</p>{goal.kind === 'source' && <SourceGoalDetails id={goal.id} />}</div>
                         <div className="lesson-item-actions">
                           {goal.kind === 'custom' && <Button id={`lesson-edit-goal-${goal.id}`} variant="ghost" size="sm" disabled={Boolean(editor)} aria-label={`${'Edit goal'}: ${goal.text}`} onClick={(event) => startEditor({ kind: 'goal', skill, id: goal.id, text: goal.text, editing: true }, event.currentTarget)}>{'Edit'}</Button>}
                           <Button variant="ghost" size="sm" disabled={Boolean(editor)} aria-label={`${'Remove goal'}: ${goalText(goal)}`} onClick={() => { onChange(removeGoal(settings, skill, goal.id)); focusOn(`lesson-goals-${skill}`) }}>{'Remove'}</Button>
@@ -283,7 +283,7 @@ export function LessonSettingsWorkspace({ settings, onChange, onBack }: Workspac
                     ))}
                   </ul>
                   <div className="lesson-actions lesson-entry-actions">
-                    <Button id={`lesson-browse-goals-${skill}`} className="lesson-entry-button" variant="outline" disabled={Boolean(editor)} onClick={(event) => setGoalPicker({ skill, trigger: event.currentTarget })}>{'Browse curriculum learning goals'}</Button>
+                    <Button id={`lesson-browse-goals-${skill}`} className="lesson-entry-button" variant="outline" disabled={Boolean(editor)} onClick={(event) => setGoalPicker({ skill, trigger: event.currentTarget })}>Browse LPF learning examples</Button>
                     {editor?.kind === 'goal' && editor.skill === skill ? null : <Button id={`lesson-add-goal-${skill}`} className="lesson-entry-button" variant="outline" disabled={Boolean(editor)} onClick={(event) => startEditor({ kind: 'goal', skill, id: crypto.randomUUID(), text: '', editing: false }, event.currentTarget)}><Plus size={16} />{'Add custom goal'}</Button>}
                   </div>
                   {editor?.kind === 'goal' && editor.skill === skill && textEntry}

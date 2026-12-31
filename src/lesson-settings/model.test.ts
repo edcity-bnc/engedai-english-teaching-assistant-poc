@@ -2,6 +2,7 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { formatSourceGoalText, sourceGoals } from './catalogue.ts'
 import {
   applySourceGoalDraft,
   applySourceGoals,
@@ -33,6 +34,16 @@ import {
   removeAttachment,
   setWholeClassNeeds,
 } from './model.ts'
+
+test('source examples start with a capital for display without changing their wording', () => {
+  for (const goal of sourceGoals) {
+    const displayed = formatSourceGoalText(goal.text)
+    assert.match(displayed, /^[A-Z]/)
+    assert.equal(displayed.slice(1), goal.text.slice(1))
+  }
+  assert.equal(formatSourceGoalText(''), '')
+  assert.equal(formatSourceGoalText('Already capitalised'), 'Already capitalised')
+})
 
 test('review explains missing skills and context without inventing defaults', () => {
   const settings = createLessonSettings()
@@ -112,7 +123,7 @@ test('custom-goal editing cannot overwrite a source pointer', () => {
   const result = saveCustomGoal(settings, 'reading', { id: 'R03', text: 'Rewritten pointer' })
   assert.equal(result.ok, false)
   if (result.ok) throw new Error('Source text was overwritten')
-  assert.match(result.message, /curriculum/i)
+  assert.match(result.message, /LPF/i)
   assert.deepEqual(settings.goals.reading, [{ kind: 'source', id: 'R03' }])
 })
 

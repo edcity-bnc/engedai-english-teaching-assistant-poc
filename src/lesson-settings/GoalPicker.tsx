@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Button, Checkbox, Field, FieldError, FieldLabel, Input } from '@edcity-bnc/design-system'
-import { goalSources, sourceGoals } from './catalogue'
+import { formatSourceGoalText, goalSources, sourceGoals } from './catalogue'
 import { ConfirmationDialog } from './ConfirmationDialog'
 import { SelectionDialog } from './SelectionDialog'
 import { ReferenceInfo } from './ReferenceInfo'
@@ -11,7 +11,7 @@ export function SourceGoalDetails({ id }: { id: string; }) {
   if (!goal) throw new Error(`Unknown source goal: ${id}`)
   const source = goalSources[goal.skill]
   return (
-    <ReferenceInfo label={goal.text} reference={`${source.title} · ${source.publisher} ${source.year} · ATM ${goal.atm}${goal.dimension ? ` · ${goal.dimension}` : ''} · PDF page ${goal.pdfPage}`} />
+    <ReferenceInfo label={formatSourceGoalText(goal.text)} reference={`${source.title} · ${source.publisher} ${source.year} · ATM ${goal.atm}${goal.dimension ? ` · ${goal.dimension}` : ''} · PDF page ${goal.pdfPage}`} />
   )
 }
 
@@ -36,8 +36,6 @@ export function GoalPicker({ settings, initialSkill, returnFocus, onApply, onCan
   const dimensions = [...new Set(sourceGoals.filter((goal) => goal.skill === activeSkill && goal.dimension).map((goal) => goal.dimension))]
   const available = sourceGoals.filter((goal) => goal.skill === activeSkill && (!dimension || goal.dimension === dimension) && goal.text.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
 
-  useEffect(() => { if (activeSkill) searchRef.current?.focus() }, [activeSkill])
-
   function updateDraft(result: ReturnType<typeof setSourceGoalSelected>) {
     if (!result.ok) setError(result.message)
     else { setDraft(result.settings); setError('') }
@@ -53,17 +51,18 @@ export function GoalPicker({ settings, initialSkill, returnFocus, onApply, onCan
 
   return (
     <SelectionDialog
-      title={'Choose curriculum learning goals'}
-      description="Choose curriculum learning goals for your lesson. Apply selections to save, or Cancel to keep the current goals."
+      title="Choose LPF learning examples"
+      description="Browse sample pointers from the EDB Learning Progression Framework (LPF). Save selections to update the lesson, or cancel to discard changes."
       returnFocus={returnFocus}
       onInitialFocus={() => (searchRef.current ?? firstSkillRef.current)?.focus()}
       onCancel={onCancel}
+      applyLabel="Save selections"
       onApply={() => { const message = onApply(draft); if (message) setError(message) }}
     >
       {error && <FieldError role="alert">{error}</FieldError>}
       <div className="lesson-picker-layout">
         <div className="lesson-picker-browse">
-          <nav className="lesson-picker-skill-nav" aria-label={'Browse goals by skill'}>
+          <nav className="lesson-picker-skill-nav" aria-label="Browse examples by skill">
             {skills.map((skill, index) => (
               <Button
                 key={skill}
@@ -71,18 +70,18 @@ export function GoalPicker({ settings, initialSkill, returnFocus, onApply, onCan
                 variant={activeSkill === skill ? 'default' : 'outline'}
                 aria-pressed={activeSkill === skill}
                 onClick={() => { setActiveSkill(skill); setQuery(''); setDimension('') }}
-              >{skillLabels[skill]}</Button>
+              >{skillLabels[skill]}{draft.skills.includes(skill) && <span className="lesson-picker-skill-status">{settings.skills.includes(skill) ? 'In lesson' : 'Added'}</span>}</Button>
             ))}
           </nav>
-          {!activeSkill ? <p>{'Choose a skill to browse its curriculum learning goals. Include it explicitly before selecting goals.'}</p> : (
+          {!activeSkill ? <p>Choose a skill to browse its LPF examples.</p> : (
             <>
-              <label className="lesson-picker-option" htmlFor="lesson-picker-include-skill">
-                <Checkbox id="lesson-picker-include-skill" checked={draft.skills.includes(activeSkill)} disabled={settings.skills.includes(activeSkill)} onCheckedChange={(checked) => includeSkill(activeSkill, checked === true)} />
-                <span>{'Include this skill in the lesson'}: {skillLabels[activeSkill]}</span>
-              </label>
-              <p className="lesson-picker-help">{'Applied skills are removed from settings, not this picker. Browsing another skill does not select it.'}</p>
+              <div className="lesson-picker-skill-state">
+                <span>{draft.skills.includes(activeSkill) ? `${skillLabels[activeSkill]} ${settings.skills.includes(activeSkill) ? 'is in this lesson.' : 'will be added when you save.'}` : `${skillLabels[activeSkill]} is not in this lesson.`}</span>
+                {!settings.skills.includes(activeSkill) && <Button variant="outline" onClick={() => includeSkill(activeSkill, !draft.skills.includes(activeSkill))}>{draft.skills.includes(activeSkill) ? `Remove ${skillLabels[activeSkill]}` : `Add ${skillLabels[activeSkill]} to lesson`}</Button>}
+              </div>
+              {!draft.skills.includes(activeSkill) && <p className="lesson-picker-help">Add this skill to select its examples. You can still browse them below.</p>}
               <Field>
-                <FieldLabel htmlFor="lesson-goal-search">{'Search curriculum learning goals'}</FieldLabel>
+                <FieldLabel htmlFor="lesson-goal-search">Search examples</FieldLabel>
                 <Input ref={searchRef} id="lesson-goal-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} />
               </Field>
               {dimensions.length > 1 && (
@@ -95,15 +94,14 @@ export function GoalPicker({ settings, initialSkill, returnFocus, onApply, onCan
                 </Field>
               )}
               <fieldset className="lesson-picker-options">
-                <legend>{skillLabels[activeSkill]} {'curriculum learning goals'}</legend>
-                {!draft.skills.includes(activeSkill) && <p>{'Include this skill above to enable its curriculum learning goals.'}</p>}
-                {available.length === 0 && <p role="status">{'No matching curriculum learning goals. Change or clear the search; selected goals remain in the summary.'}</p>}
+                <legend>{skillLabels[activeSkill]} examples</legend>
+                {available.length === 0 && <p role="status">No matching examples. Change or clear the search; your selections remain in the summary.</p>}
                 {available.map((goal) => (
-                  <div key={goal.id} className="lesson-picker-source-row">
-                    <label className="lesson-picker-option" htmlFor={`lesson-pointer-${goal.id}`}>
-                      <Checkbox id={`lesson-pointer-${goal.id}`} disabled={!draft.skills.includes(goal.skill)} checked={selected.some((item) => item.id === goal.id)} onCheckedChange={(checked) => updateDraft(setSourceGoalSelected(draft, goal.skill, goal.id, checked === true))} />
-                      <span>{goal.text}</span>
-                    </label>
+                  <div key={goal.id} className="lesson-picker-source-row lesson-picker-goal-row">
+                    {draft.skills.includes(goal.skill) ? <label className="lesson-picker-option" htmlFor={`lesson-pointer-${goal.id}`}>
+                      <Checkbox id={`lesson-pointer-${goal.id}`} checked={selected.some((item) => item.id === goal.id)} onCheckedChange={(checked) => updateDraft(setSourceGoalSelected(draft, goal.skill, goal.id, checked === true))} />
+                      <span>{formatSourceGoalText(goal.text)}</span>
+                    </label> : <p className="lesson-picker-goal-preview">{formatSourceGoalText(goal.text)}</p>}
                     <SourceGoalDetails id={goal.id} />
                   </div>
                 ))}
@@ -113,18 +111,18 @@ export function GoalPicker({ settings, initialSkill, returnFocus, onApply, onCan
         </div>
         <section className="lesson-picker-summary" aria-labelledby="lesson-goal-selection-title">
           <div className="lesson-picker-summary-heading">
-            <h3 id="lesson-goal-selection-title">{'Provisional selections'}</h3>
-            <p role="status">{'Curriculum learning goals selected'}: {selected.length}</p>
+            <h3 id="lesson-goal-selection-title">Selected examples</h3>
+            <p role="status">{selected.length} selected</p>
           </div>
           <div className="lesson-picker-summary-content">
-            {selected.length === 0 && <p>{'No curriculum learning goals selected. You can add custom goals in settings.'}</p>}
+            {selected.length === 0 && <p>No examples selected yet.</p>}
             {skills.map((skill) => {
               const goals = selected.filter((goal) => goal.skill === skill)
               return goals.length > 0 && (
                 <div key={skill}>
                   <h4>{skillLabels[skill]}</h4>
                   <ul className="lesson-picker-selected-list">
-                    {goals.map((goal) => <li key={goal.id}><p>{goal.text}</p><span className="lesson-item-kind">ATM {goal.atm}</span><Button variant="ghost" size="sm" aria-label={`${'Deselect goal'}: ${goal.text}`} onClick={() => updateDraft(setSourceGoalSelected(draft, goal.skill, goal.id, false))}>{'Deselect'}</Button></li>)}
+                    {goals.map((goal) => <li key={goal.id}><p>{formatSourceGoalText(goal.text)}</p><span className="lesson-item-kind">ATM {goal.atm}</span><Button variant="ghost" size="sm" aria-label={`Remove example: ${formatSourceGoalText(goal.text)}`} onClick={() => updateDraft(setSourceGoalSelected(draft, goal.skill, goal.id, false))}>Remove</Button></li>)}
                   </ul>
                 </div>
               )
@@ -134,9 +132,9 @@ export function GoalPicker({ settings, initialSkill, returnFocus, onApply, onCan
       </div>
       <ConfirmationDialog
         open={confirmation?.open ?? false}
-        title={'Remove provisional skill and goals?'}
-        description={`${confirmation ? skillLabels[confirmation.skill] : ''}: ${'This clears this newly included skill and its provisional pointers. Applied lesson settings remain unchanged until Apply.'}`}
-        confirmLabel={'Remove skill and goals'}
+        title="Remove added skill and examples?"
+        description={`${confirmation ? skillLabels[confirmation.skill] : ''}: This removes the skill and its selected examples from this picker. Your lesson stays unchanged until you save.`}
+        confirmLabel="Remove skill and examples"
         cancelLabel={'Cancel'}
         closeLabel={'Close'}
         returnFocus={confirmation?.trigger ?? null}

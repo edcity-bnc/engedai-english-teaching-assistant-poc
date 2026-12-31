@@ -60,7 +60,7 @@ export function ReviewView({ settings, onEdit, goalText, renderTopic }: ReviewVi
               {settings.goals[skill].map((goal) => (
                 <li key={goal.id}>
                   <span className="lesson-review-text">{goalText(goal)}</span>
-                  <span className="lesson-item-kind">{goal.kind === 'custom' ? 'Custom goal' : 'Curriculum learning goal'}</span>
+                  <span className="lesson-item-kind">{goal.kind === 'custom' ? 'Custom goal' : 'LPF learning example'}</span>
                   {goal.kind === 'source' && <SourceGoalDetails id={goal.id} />}
                 </li>
               ))}

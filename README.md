@@ -4,7 +4,8 @@ A standalone React and TypeScript prototype for English teachers in Hong Kong,
 covering both primary and secondary levels.
 
 The interface is English-only, with no language selector or translation
-dictionaries. Source wording and teacher-written content remain unchanged.
+dictionaries. Source wording is retained, with initial capitals added for
+display; teacher-written content remains unchanged.
 
 The English-only toolbox prioritises:
 
@@ -14,10 +15,12 @@ The English-only toolbox prioritises:
 4. Worksheet Generator
 
 The Lesson Plan entry is a settings-only workspace. Teachers explicitly include
-reading, writing or speaking skills, browse curriculum goals for each skill, or
+reading, writing or speaking skills, browse LPF learning examples for each skill, or
 create and edit custom goals. Search and source-dimension browsing retain
-provisional selections; Apply saves them, while Cancel, Close and Escape discard
-changes. The pickers are fullscreen on mobile and do not dismiss on outside clicks.
+selections; Save selections applies goal-picker changes, while Cancel, Close and
+Escape discard them. The picker distinguishes lesson skills from skills added
+in the current session, and allows read-only browsing before adding a skill.
+The pickers are fullscreen on mobile and do not dismiss on outside clicks.
 
 Suggested modules can be searched by original module/unit names and browsed by
 key stage, independently of lesson Year/Form. Units require an explicitly

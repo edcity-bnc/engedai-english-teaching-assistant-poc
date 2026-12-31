@@ -127,7 +127,7 @@ export function saveCustomGoal(settings: LessonSettingsState, skill: Skill, goal
   if (!text) return { ok: false, message: 'Enter a learning goal.' }
   if (!settings.skills.includes(skill)) return { ok: false, message: 'Select the skill before adding a goal.' }
   const existing = settings.goals[skill].find((item) => item.id === goal.id)
-  if (existing?.kind === 'source') return { ok: false, message: 'Curriculum learning goals cannot be edited. Add a separate custom goal.' }
+  if (existing?.kind === 'source') return { ok: false, message: 'LPF learning examples cannot be edited. Add a separate custom goal.' }
   const saved: LessonGoal = { kind: 'custom', id: goal.id, text }
   return {
     ok: true,
@@ -148,10 +148,10 @@ export function removeGoal(settings: LessonSettingsState, skill: Skill, id: stri
 }
 
 export function applySourceGoals(settings: LessonSettingsState, skill: Skill, ids: readonly string[]): UpdateResult {
-  if (!settings.skills.includes(skill)) return { ok: false, message: 'Select the skill before choosing curriculum learning goals.' }
+  if (!settings.skills.includes(skill)) return { ok: false, message: 'Select the skill before choosing LPF learning examples.' }
   const uniqueIds = [...new Set(ids)]
   if (uniqueIds.some((id) => !sourceGoals.some((goal) => goal.id === id && goal.skill === skill))) {
-    return { ok: false, message: 'Choose valid curriculum learning goals for this skill.' }
+    return { ok: false, message: 'Choose valid LPF learning examples for this skill.' }
   }
   return {
     ok: true,
@@ -167,7 +167,7 @@ export function applySourceGoals(settings: LessonSettingsState, skill: Skill, id
 
 export function setSourceGoalSelected(settings: LessonSettingsState, skill: Skill, id: string, selected: boolean): UpdateResult {
   if (!sourceGoals.some((goal) => goal.id === id && goal.skill === skill)) {
-    return { ok: false, message: 'Choose a valid curriculum learning goal for this skill.' }
+    return { ok: false, message: 'Choose a valid LPF learning example for this skill.' }
   }
   const ids = settings.goals[skill].filter((goal) => goal.kind === 'source').map((goal) => goal.id)
   return applySourceGoals(settings, skill, selected ? [...ids, id] : ids.filter((value) => value !== id))
